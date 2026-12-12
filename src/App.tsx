@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { BusinessPage, StudentHome, UgcPage } from './Lifestyle'
 import {
   founders,
   marketStats,
@@ -539,6 +540,7 @@ const countries: Country[] = [
 
 function WaitlistPage() {
   const [termsOpen, setTermsOpen] = useState(false)
+  const termsToggleRef = useRef<HTMLButtonElement>(null)
   const [count, setCount] = useState<number | null>(null)
   const [status, setStatus] = useState<WaitlistStatus>('idle')
   const [message, setMessage] = useState('')
@@ -552,7 +554,10 @@ function WaitlistPage() {
   useEffect(() => {
     if (!termsOpen) return
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setTermsOpen(false)
+      if (event.key === 'Escape') {
+        setTermsOpen(false)
+        termsToggleRef.current?.focus()
+      }
     }
     window.addEventListener('keydown', closeOnEscape)
     return () => window.removeEventListener('keydown', closeOnEscape)
@@ -716,7 +721,7 @@ function WaitlistPage() {
   }
 
   return (
-    <div className="waitlist-page">
+    <div className="waitlist-page life-waitlist">
       <a className="skip-link" href="#waitlist-form">
         Skip to waitlist form
       </a>
@@ -736,20 +741,26 @@ function WaitlistPage() {
             Get student-only deals and opportunities when Kouponly launches in your city.
           </p>
           <div className="waitlist-count" aria-live="polite">
-            <strong>{count === null ? '—' : count.toLocaleString()}</strong>
-            <span>people have joined the waitlist</span>
+            {count !== null && (
+              <>
+                <strong>{count.toLocaleString()}</strong>
+                <span>people have joined the waitlist</span>
+              </>
+            )}
           </div>
         </section>
         <section className="waitlist-card" aria-labelledby="waitlist-form-title">
           {status === 'success' ? (
             <div className="waitlist-confirmation" role="status">
+              <span className="life-success-spark" aria-hidden="true">
+                ✳
+              </span>
               <h2 id="waitlist-form-title">Congratulations, you're in the waitlist.</h2>
             </div>
           ) : (
             <>
               <div className="waitlist-card__topline">
                 <span>Early access</span>
-                <span aria-hidden="true">01</span>
               </div>
               <h2 id="waitlist-form-title">Save your spot.</h2>
               <p>We’ll let you know when it launches near you.</p>
@@ -812,7 +823,7 @@ function WaitlistPage() {
                       autoComplete="tel-national"
                       aria-label="Mobile number"
                       placeholder="98765 43210"
-                      pattern="[0-9 ()\-]{6,15}"
+                      pattern="[0-9 \(\)\-]{6,15}"
                       value={localPhone}
                       onChange={(event) => setLocalPhone(event.target.value)}
                       required
@@ -853,6 +864,7 @@ function WaitlistPage() {
                 <button
                   className="waitlist-form__submit"
                   type="submit"
+                  aria-busy={status === 'submitting'}
                   disabled={status === 'submitting' || turnstileStatus !== 'ready'}
                 >
                   {status === 'submitting'
@@ -898,6 +910,16 @@ function WaitlistPage() {
         </section>
       </main>
       <div className="waitlist-terms">
+        <button
+          className="waitlist-terms__toggle"
+          type="button"
+          ref={termsToggleRef}
+          aria-expanded={termsOpen}
+          aria-controls="waitlist-terms-panel"
+          onClick={() => setTermsOpen((open) => !open)}
+        >
+          Giveaway terms &amp; conditions
+        </button>
         <section
           id="waitlist-terms-panel"
           className="waitlist-terms__panel"
@@ -905,13 +927,14 @@ function WaitlistPage() {
           hidden={!termsOpen}
         >
           <div className="waitlist-terms__heading">
-            <h2 id="waitlist-terms-title">
-              Kouponly Giveaway – Terms &amp; Conditions
-            </h2>
+            <h2 id="waitlist-terms-title">Kouponly Giveaway – Terms &amp; Conditions</h2>
             <button
               type="button"
               aria-label="Close terms and conditions"
-              onClick={() => setTermsOpen(false)}
+              onClick={() => {
+                setTermsOpen(false)
+                termsToggleRef.current?.focus()
+              }}
             >
               ×
             </button>
@@ -923,18 +946,18 @@ function WaitlistPage() {
             </li>
             <li>
               <strong>Minimum Participation Requirement:</strong> The giveaway will only
-              be conducted if the Kouponly waitlist reaches 15,000 registered users
-              within the first month.
+              be conducted if the Kouponly waitlist reaches 15,000 registered users within
+              the first month.
             </li>
             <li>
               <strong>Cancellation Condition:</strong> If the waitlist does not reach
-              15,000 registered users by the end of the first month, the giveaway will
-              be automatically cancelled and declared invalid.
+              15,000 registered users by the end of the first month, the giveaway will be
+              automatically cancelled and declared invalid.
             </li>
             <li>
-              <strong>No Extension:</strong> Registrations received after the
-              first-month deadline will not count towards the giveaway target. The
-              giveaway will not be extended beyond the specified period.
+              <strong>No Extension:</strong> Registrations received after the first-month
+              deadline will not count towards the giveaway target. The giveaway will not
+              be extended beyond the specified period.
             </li>
             <li>
               <strong>Prize Distribution:</strong> Prizes will only be awarded if the
@@ -942,15 +965,6 @@ function WaitlistPage() {
             </li>
           </ol>
         </section>
-        <button
-          className="waitlist-terms__toggle"
-          type="button"
-          aria-expanded={termsOpen}
-          aria-controls="waitlist-terms-panel"
-          onClick={() => setTermsOpen((open) => !open)}
-        >
-          Terms &amp; Conditions
-        </button>
       </div>
       <footer className="waitlist-footer">
         <span>kouponly</span>
@@ -1017,38 +1031,41 @@ function PrivacyPage() {
             <h2>Kouponly mobile app</h2>
             <p>
               Kouponly Private Limited processes account details such as your name, email,
-              phone number, date of birth, city, and profile photo, where provided. We also
-              process saved vendors and offers, referrals, redemptions, and support messages.
-              Student verification uses the school email, any student ID image you choose to
-              submit, and the review outcome. Only authorized reviewers can see submitted ID
-              images. Approved images are scheduled for deletion seven days after approval.
-              If you cancel a request, contact us to request image removal.
+              phone number, date of birth, city, and profile photo, where provided. We
+              also process saved vendors and offers, referrals, redemptions, and support
+              messages. Student verification uses the school email, any student ID image
+              you choose to submit, and the review outcome. Only authorized reviewers can
+              see submitted ID images. Approved images are scheduled for deletion seven
+              days after approval. If you cancel a request, contact us to request image
+              removal.
             </p>
             <p>
               With your permission, the app uses foreground location on your device to
               calculate nearby results. This feature does not send those coordinates to
               Kouponly servers. For notifications, we store your device’s push token,
-              platform, and account association. When analytics are enabled, PostHog receives
-              screen names, events such as search submissions and redemptions, basic app
-              or device information, and an account identifier when you sign in. We do not
-              send the text of your search in those events or record session replays.
+              platform, and account association. When analytics are enabled, PostHog
+              receives screen names, events such as search submissions and redemptions,
+              basic app or device information, and an account identifier when you sign in.
+              We do not send the text of your search in those events or record session
+              replays.
             </p>
             <p>
               We use these details to run and secure accounts, verify student eligibility,
-              support redemptions and referrals, deliver notifications, and improve the app.
-              Our service providers include Supabase for app data, Resend for email, PostHog
-              for analytics, and Expo, Apple, and Google for notifications. Vendors receive
-              the redemption details they need to honor an offer. Kouponly accounts are for
-              people aged 18 or older.
+              support redemptions and referrals, deliver notifications, and improve the
+              app. Our service providers include Supabase for app data, Resend for email,
+              PostHog for analytics, and Expo, Apple, and Google for notifications.
+              Vendors receive the redemption details they need to honor an offer. Kouponly
+              accounts are for people aged 18 or older.
             </p>
           </section>
           <section>
             <h2>Delete your app account or data</h2>
             <p>
-              Open Profile Details in the app or <a href="/delete-account">request deletion online</a>.
-              We retain information only as needed for the purposes described here, including
-              security, dispute resolution, and legal requirements. Some records and backups
-              may remain for those reasons or until their normal deletion cycle.
+              Open Profile Details in the app or{' '}
+              <a href="/delete-account">request deletion online</a>. We retain information
+              only as needed for the purposes described here, including security, dispute
+              resolution, and legal requirements. Some records and backups may remain for
+              those reasons or until their normal deletion cycle.
             </p>
           </section>
           <section>
@@ -1149,15 +1166,15 @@ function SupportPage() {
         <p className="kicker">Support</p>
         <h1>We’re here to help.</h1>
         <p className="privacy-lede">
-          Questions about Kouponly or the waitlist? Send us an email and our team will
-          get back to you.
+          Questions about Kouponly or the waitlist? Send us an email and our team will get
+          back to you.
         </p>
         <div className="privacy-content">
           <section>
             <h2>Contact our team</h2>
             <p>
-              Email <a href="mailto:info@kouponly.in">info@kouponly.in</a> and include
-              any details that will help us understand your question.
+              Email <a href="mailto:info@kouponly.in">info@kouponly.in</a> and include any
+              details that will help us understand your question.
             </p>
           </section>
         </div>
@@ -1197,19 +1214,20 @@ function DeleteAccountPage() {
                 Request account deletion at info@kouponly.in
               </a>
             </p>
-            <p>You can also delete your account from Profile Details in the Kouponly app.</p>
+            <p>
+              You can also delete your account from Profile Details in the Kouponly app.
+            </p>
           </section>
           <section>
             <h2>What is deleted and what may be retained</h2>
             <p>
-              After verifying your request, we remove your Kouponly account, profile,
-              and account-owned avatar files. You can also use the email link above to
-              request deletion of specific data, such as an uploaded student ID image.
-              We may retain redemption, referral, or security records where needed for
-              legal obligations, fraud prevention, or dispute resolution. Backups may
-              remain until their normal deletion
-              cycle. Data stored locally on your device may remain until you clear the
-              app’s storage or uninstall it. See our{' '}
+              After verifying your request, we remove your Kouponly account, profile, and
+              account-owned avatar files. You can also use the email link above to request
+              deletion of specific data, such as an uploaded student ID image. We may
+              retain redemption, referral, or security records where needed for legal
+              obligations, fraud prevention, or dispute resolution. Backups may remain
+              until their normal deletion cycle. Data stored locally on your device may
+              remain until you clear the app’s storage or uninstall it. See our{' '}
               <a href="/privacy">Privacy Policy</a> for more details.
             </p>
           </section>
@@ -1218,89 +1236,6 @@ function DeleteAccountPage() {
       <footer className="privacy-footer">
         <span>© 2026 Kouponly</span>
         <a href="/">Kouponly home</a>
-      </footer>
-    </div>
-  )
-}
-
-function EcosystemSection({
-  number,
-  label,
-  tone = 'paper',
-  className = '',
-  hideLabel = false,
-  children,
-}: InvestorSectionProps) {
-  return (
-    <section
-      id={`slide-${number}`}
-      className={`investor-section ecosystem-section ecosystem-section--${tone} ${className}`}
-      aria-labelledby={hideLabel ? undefined : `ecosystem-section-${number}`}
-      aria-label={hideLabel ? label : undefined}
-    >
-      <div className="ecosystem-shell">
-        {!hideLabel && (
-          <div className="ecosystem-label" id={`ecosystem-section-${number}`}>
-            <span>kouponly.com</span>
-            <strong>{label}</strong>
-          </div>
-        )}
-        {children}
-      </div>
-    </section>
-  )
-}
-
-function BrandsPage() {
-  return (
-    <div className="secondary-page brands-page">
-      <a className="skip-link" href="#brands-content">
-        Skip to content
-      </a>
-      <header className="secondary-header">
-        <a className="student-header__logo" href="/">
-          <Brand dark />
-        </a>
-        <a className="student-header__cta" href="mailto:info@kouponly.in">
-          Talk to the team ↗
-        </a>
-      </header>
-      <main id="brands-content">
-        <section className="secondary-hero">
-          <p className="eyebrow">For brands</p>
-          <h1>Reach verified students without wasting your marketing budget.</h1>
-          <p>
-            Put relevant offers and experiences in front of students ready to discover
-            them.
-          </p>
-          <a className="ecosystem-button" href="mailto:info@kouponly.in">
-            Partner with Kouponly ↗
-          </a>
-        </section>
-        <section className="secondary-grid">
-          <article>
-            <span>01</span>
-            <h2>Reach the right audience</h2>
-            <p>Show up where verified students discover value.</p>
-          </article>
-          <article>
-            <span>02</span>
-            <h2>Make offers easy to find</h2>
-            <p>Promote student deals and experiences in one place.</p>
-          </article>
-          <article>
-            <span>03</span>
-            <h2>Build lasting affinity</h2>
-            <p>Turn a timely discount into a lasting relationship.</p>
-          </article>
-        </section>
-      </main>
-      <footer className="student-footer">
-        <Brand dark />
-        <span>
-          <a href="/support">Support</a> · <a href="/delete-account">Delete account</a> · Questions?{' '}
-          <a href="mailto:info@kouponly.in">info@kouponly.in</a>
-        </span>
       </footer>
     </div>
   )
@@ -1324,384 +1259,6 @@ function InvestorsPage() {
         <Contact />
       </main>
       <SiteFooter />
-    </div>
-  )
-}
-
-const textAccentAnimation = {
-  v: '5.7.4',
-  fr: 60,
-  ip: 0,
-  op: 54,
-  w: 120,
-  h: 12,
-  nm: 'Kouponly text accent',
-  ddd: 0,
-  assets: [],
-  layers: [
-    {
-      ddd: 0,
-      ind: 1,
-      ty: 4,
-      nm: 'lime line',
-      sr: 1,
-      ks: {
-        o: { a: 1, k: [{ t: 0, s: [0] }, { t: 10, s: [100] }] },
-        r: { a: 0, k: 0 },
-        p: { a: 0, k: [60, 6, 0] },
-        a: { a: 0, k: [60, 6, 0] },
-        s: { a: 1, k: [{ t: 0, s: [0, 100, 100] }, { t: 32, s: [100, 100, 100] }] },
-      },
-      ao: 0,
-      shapes: [
-        {
-          ty: 'gr',
-          it: [
-            {
-              ty: 'rc',
-              d: 1,
-              p: { a: 0, k: [0, 0] },
-              s: { a: 0, k: [108, 4] },
-              r: { a: 0, k: 2 },
-              nm: 'lime stroke',
-            },
-            {
-              ty: 'fl',
-              c: { a: 0, k: [0.757, 1, 0.447, 1] },
-              o: { a: 0, k: 100 },
-              r: 1,
-              nm: 'lime fill',
-            },
-            {
-              ty: 'tr',
-              p: { a: 0, k: [0, 0] },
-              a: { a: 0, k: [0, 0] },
-              s: { a: 0, k: [100, 100] },
-              r: { a: 0, k: 0 },
-              o: { a: 0, k: 100 },
-              sk: { a: 0, k: 0 },
-              sa: { a: 0, k: 0 },
-              nm: 'transform',
-            },
-          ],
-          nm: 'lime line',
-          bm: 0,
-          hd: false,
-        },
-      ],
-      ip: 0,
-      op: 54,
-      st: 0,
-      bm: 0,
-    },
-  ],
-}
-
-type AnimatedTextProps = {
-  as?: 'h1' | 'h2' | 'h3' | 'p' | 'span' | 'div'
-  className?: string
-  id?: string
-  ariaLabel?: string
-  children: ReactNode
-}
-
-type LottieSvgComponent = (props: {
-  as?: 'span'
-  src: object
-  className?: string
-  autoplay?: boolean
-  loop?: boolean
-  'aria-hidden'?: boolean | 'true' | 'false'
-}) => ReactNode
-
-function AnimatedText({
-  as: Element = 'span',
-  className = '',
-  id,
-  ariaLabel,
-  children,
-}: AnimatedTextProps) {
-  const [LottieSvg, setLottieSvg] = useState<LottieSvgComponent | null>(null)
-
-  useEffect(() => {
-    const runtimeProcess = (globalThis as {
-      process?: { env?: { NODE_ENV?: string } }
-    }).process
-    if (runtimeProcess?.env?.NODE_ENV === 'test') return
-
-    let active = true
-    void import('lottie-react').then(({ LottieSvg: Component }) => {
-      if (active) setLottieSvg(() => Component)
-    })
-
-    return () => {
-      active = false
-    }
-  }, [])
-
-  return (
-    <Element
-      id={id}
-      aria-label={ariaLabel}
-      className={`redesign-lottie-text ${className}`}
-    >
-      <span className="redesign-lottie-text__content">{children}</span>
-      {LottieSvg ? (
-        <LottieSvg
-          as="span"
-          className="redesign-lottie-text__accent"
-          src={textAccentAnimation}
-          autoplay
-          loop={false}
-          aria-hidden="true"
-        />
-      ) : null}
-    </Element>
-  )
-}
-
-function useLandingScrollEffects() {
-  useEffect(() => {
-    const targets = Array.from(
-      document.querySelectorAll<HTMLElement>('.redesign-scroll-reveal'),
-    )
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (reducedMotion || !('IntersectionObserver' in window)) {
-      targets.forEach((target) => target.classList.add('is-visible'))
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return
-          entry.target.classList.add('is-visible')
-          observer.unobserve(entry.target)
-        })
-      },
-      { rootMargin: '0px 0px -12% 0px', threshold: 0.12 },
-    )
-
-    targets.forEach((target) => observer.observe(target))
-
-    return () => observer.disconnect()
-  }, [])
-}
-
-function StudentHome() {
-  useLandingScrollEffects()
-
-  return (
-    <div className="redesign-home">
-      <a className="skip-link" href="#main-content">
-        Skip to Kouponly
-      </a>
-      <header className="redesign-header">
-        <a className="redesign-header__logo" href="#hero" aria-label="Kouponly home">
-          <Brand dark />
-        </a>
-        <nav className="redesign-header__actions" aria-label="Primary navigation">
-          <a className="redesign-header__cta redesign-header__cta--secondary" href="/founders">
-            <AnimatedText as="span">Meet the founders</AnimatedText>
-          </a>
-          <a className="redesign-header__cta" href="/waitlist">
-            <AnimatedText as="span">Join the waitlist</AnimatedText>
-          </a>
-        </nav>
-      </header>
-
-      <main id="main-content">
-        <section
-          id="hero"
-          className="redesign-section redesign-hero"
-          aria-labelledby="hero-title"
-        >
-          <div className="redesign-section__inner redesign-scroll-reveal redesign-scroll-reveal--hero">
-            <AnimatedText
-              as="h1"
-              id="hero-title"
-              className="redesign-hero__title"
-              ariaLabel="Bridging the gap between Brands & Gen-Z."
-            >
-              <span className="hero-bridge">
-                <span>Bridging</span> <span>the gap</span> <span>between</span>
-              </span>
-              <span className="hero-audience">
-                <span>Brands</span> <span>&amp;</span> <span>Gen-Z.</span>
-              </span>
-            </AnimatedText>
-          </div>
-        </section>
-
-        <section
-          id="what-is-it"
-          className="redesign-section redesign-overview"
-          aria-labelledby="what-title"
-        >
-          <div className="redesign-section__inner">
-            <AnimatedText as="div" className="redesign-section__label">01</AnimatedText>
-            <div className="redesign-overview__content">
-              <AnimatedText as="h2" id="what-title">What is Kouponly?</AnimatedText>
-              <AnimatedText as="p">
-                A Platform built to bridge the gap between students and businesses in India,
-                where students grow, while businesses engage with the next generation.
-              </AnimatedText>
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="who-is-it-for"
-          className="redesign-section redesign-audience"
-          aria-labelledby="who-title"
-        >
-          <div className="redesign-section__inner">
-            <AnimatedText as="div" className="redesign-section__label">02</AnimatedText>
-            <div className="redesign-audience__content redesign-scroll-reveal">
-              <AnimatedText as="h2" id="who-title">Who is it for?</AnimatedText>
-              <div className="redesign-audience-panels">
-                <article className="redesign-audience-panel redesign-scroll-reveal">
-                  <header>
-                    <div>
-                      <AnimatedText as="h3">Students</AnimatedText>
-                    </div>
-                  </header>
-                  <ul>
-                    <li className="redesign-scroll-reveal redesign-audience-item-reveal">
-                      <AnimatedText as="span">Save</AnimatedText>
-                      <AnimatedText as="p">
-                        Make student life more affordable with exclusive offers and benefits.
-                      </AnimatedText>
-                    </li>
-                    <li className="redesign-scroll-reveal redesign-audience-item-reveal">
-                      <AnimatedText as="span">Earn</AnimatedText>
-                      <AnimatedText as="p">
-                        Turn your time, creativity, and influence into real earning opportunities.
-                      </AnimatedText>
-                    </li>
-                    <li className="redesign-scroll-reveal redesign-audience-item-reveal">
-                      <AnimatedText as="span">Discover</AnimatedText>
-                      <AnimatedText as="p">
-                        Find experiences, events, workshops, communities, and things worth showing up for.
-                      </AnimatedText>
-                    </li>
-                    <li className="redesign-scroll-reveal redesign-audience-item-reveal">
-                      <AnimatedText as="span">Grow</AnimatedText>
-                      <AnimatedText as="p">
-                        Build experience through internships, gigs, projects, and career opportunities.
-                      </AnimatedText>
-                    </li>
-                  </ul>
-                </article>
-                <article className="redesign-audience-panel redesign-scroll-reveal">
-                  <header>
-                    <div>
-                      <AnimatedText as="h3">Vendors</AnimatedText>
-                    </div>
-                  </header>
-                  <ul>
-                    <li className="redesign-scroll-reveal redesign-audience-item-reveal">
-                      <AnimatedText as="span">Reach</AnimatedText>
-                      <AnimatedText as="p">
-                        Connect directly with a verified and highly relevant student audience.
-                      </AnimatedText>
-                    </li>
-                    <li className="redesign-scroll-reveal redesign-audience-item-reveal">
-                      <AnimatedText as="span">Convert</AnimatedText>
-                      <AnimatedText as="p">
-                        Turn student attention into visits, trials, purchases, and new customers.
-                      </AnimatedText>
-                    </li>
-                    <li className="redesign-scroll-reveal redesign-audience-item-reveal">
-                      <AnimatedText as="span">Engage</AnimatedText>
-                      <AnimatedText as="p">Build relationships that go beyond a single transaction.</AnimatedText>
-                    </li>
-                    <li className="redesign-scroll-reveal redesign-audience-item-reveal">
-                      <AnimatedText as="span">Measure</AnimatedText>
-                      <AnimatedText as="p">
-                        Track engagement, conversions, and the real impact of every campaign.
-                      </AnimatedText>
-                    </li>
-                  </ul>
-                </article>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="why"
-          className="redesign-section redesign-why-section"
-          aria-labelledby="why-title"
-        >
-          <div className="redesign-section__inner">
-            <AnimatedText as="div" className="redesign-section__label">03</AnimatedText>
-            <div className="redesign-why-content redesign-scroll-reveal">
-              <AnimatedText as="h2" id="why-title">Why?</AnimatedText>
-              <AnimatedText as="p">
-                Students aren’t just tomorrow’s customers. They’re the future doctors who will
-                care for us, the engineers who will build around us, and the entrepreneurs who
-                will create what does not yet exist.
-              </AnimatedText>
-              <AnimatedText as="p">
-                They’re the educators who will shape generations, the creators who will influence
-                culture, and the leaders who will make decisions that affect us all. Their
-                ambitions today will become the world we live in tomorrow.
-              </AnimatedText>
-            </div>
-          </div>
-          <div className="redesign-why-cta-wrap">
-            <div className="redesign-why-cta-group">
-              <a
-                className="redesign-why__cta redesign-footer__cta redesign-why__cta--waitlist"
-                href="/waitlist"
-              >
-                <AnimatedText as="span">Join the waitlist</AnimatedText>
-              </a>
-              <a className="redesign-why__cta redesign-footer__cta" href="/founders">
-                <AnimatedText as="span">Meet the founders</AnimatedText>
-              </a>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <section
-        id="contact"
-        className="redesign-section redesign-contact-section"
-        aria-labelledby="contact-title"
-      >
-        <div className="redesign-section__inner">
-          <AnimatedText as="div" className="redesign-section__label">04</AnimatedText>
-          <div className="redesign-contact-content redesign-scroll-reveal">
-            <AnimatedText as="h2" id="contact-title">
-              Let’s build the student ecosystem together.
-            </AnimatedText>
-            <AnimatedText as="p">
-              Questions, partnerships, or just want to say hello? Reach us at
-            </AnimatedText>
-            <a className="redesign-contact__email" href="mailto:info@kouponly.in">
-              info@kouponly.in
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <footer className="redesign-footer">
-        <Brand dark />
-        <nav className="redesign-footer__links" aria-label="Legal links">
-          <a className="redesign-footer__link" href="/support">
-            Support
-          </a>
-          <a className="redesign-footer__link" href="/privacy">
-            Privacy Policy
-          </a>
-          <a className="redesign-footer__link" href="/terms">
-            Terms and Conditions
-          </a>
-        </nav>
-      </footer>
     </div>
   )
 }
@@ -2091,9 +1648,9 @@ export default function App() {
     return <InvestorsPage />
   }
 
-  if (window.location.pathname === '/brands' || window.location.pathname === '/brands/') {
-    return <BrandsPage />
-  }
+  const path = window.location.pathname.replace(/\/$/, '')
+  if (path === '/brands' || path === '/for-businesses') return <BusinessPage />
+  if (path === '/ugc-marketing') return <UgcPage />
 
   if (
     window.location.pathname === '/founders' ||
@@ -2120,14 +1677,14 @@ export default function App() {
     return <PrivacyPage />
   }
 
-  if (
-    window.location.pathname === '/terms' ||
-    window.location.pathname === '/terms/'
-  ) {
+  if (window.location.pathname === '/terms' || window.location.pathname === '/terms/') {
     return <TermsPage />
   }
 
-  if (window.location.pathname === '/support' || window.location.pathname === '/support/') {
+  if (
+    window.location.pathname === '/support' ||
+    window.location.pathname === '/support/'
+  ) {
     return <SupportPage />
   }
 

@@ -6,6 +6,7 @@ const stores = {
   GOOGLE_PLAY_URL: 'https://play.google.com/store/apps/details?id=com.kouponly.app',
 }
 const unavailable = { APP_STORE_URL: '', GOOGLE_PLAY_URL: '' }
+const whatsappInvite = 'https://chat.whatsapp.com/LAouVrsKlRxGPVMJWhWYZv?s=sh&p=i&iam=2'
 
 function download(
   agent: string,
@@ -29,8 +30,17 @@ describe('QR download endpoint', () => {
     const response = download('Android', { ...stores, ANDROID_APK_URL: apk })
     expect(response.status).toBe(200)
     const html = await response.text()
-    expect(html).toContain(`href="${apk}"`)
-    expect(html).toContain('src="/download-logo.webp" alt="Kouponly home"')
+    const page = new DOMParser().parseFromString(html, 'text/html')
+    expect(page.querySelector(`a[href="${apk}"]`)?.textContent).toContain(
+      'Download for Android (APK)',
+    )
+    const invite = Array.from(page.links).find((link) => link.href === whatsappInvite)
+    expect(invite?.textContent).toContain('Join the WhatsApp community')
+    expect(
+      page.querySelector('a[aria-label="Kouponly home"]')?.getAttribute('href'),
+    ).toBe('/')
+    expect(html).toContain('If prompted, allow installs from your browser.')
+    expect(html).toContain('Get exclusive deals and alerts')
     expect(html).not.toContain(stores.GOOGLE_PLAY_URL)
     expect(html).not.toContain(stores.APP_STORE_URL)
     expect(response.headers.get('Content-Security-Policy')).toContain("img-src 'self'")
@@ -82,11 +92,15 @@ describe('QR download endpoint', () => {
     async (agent) => {
       const response = download(agent, unavailable)
       const html = await response.text()
+      const page = new DOMParser().parseFromString(html, 'text/html')
       expect(response.status).toBe(200)
       expect(html).toContain('Kouponly is coming soon')
       expect(html).toContain('href="/waitlist"')
+      expect(Array.from(page.links).some((link) => link.href === whatsappInvite)).toBe(
+        true,
+      )
       expect(html).not.toContain('kouponly://')
-      expect(html).not.toContain('href="https://')
+      expect(html).not.toContain('Download for Android (APK)')
       expect(response.headers.get('Cache-Control')).toBe('no-store')
     },
   )

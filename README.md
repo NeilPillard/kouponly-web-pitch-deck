@@ -78,8 +78,9 @@ For launch:
    check desktop and `/download/`. Test from the actual printed QR before a batch
    print. The QR URL stays unchanged when store links change.
 
-`npm run dev` runs Vite only and does **not** exercise Pages Functions. Test this
-endpoint with `npm run build` followed by `npx wrangler pages dev dist`.
+`npm run dev` serves the download handler at `http://localhost:5173/download`
+using the configured links in `wrangler.jsonc`. To test it in the Cloudflare
+Pages runtime, run `npm run build` followed by `npx wrangler pages dev dist`.
 Opening an installed app or restoring referral
 data after installation requires a separate app-linking feature.
 

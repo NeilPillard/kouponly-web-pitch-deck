@@ -1,61 +1,85 @@
-:root {
-  color-scheme: light;
-  font-family: system-ui, sans-serif;
-  color: #141414;
-  background: #fff;
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/lifestyle/fonts/archivo-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/lifestyle/fonts/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-width: 320px;
   min-height: 100svh;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
 
-main {
-  width: min(28rem, calc(100% - 3rem));
-  padding-block: 3rem;
-}
-
-a {
-  color: #166534;
-  text-underline-offset: 0.2em;
-}
-
-.brand {
-  display: inline-block;
-}
-
-.brand img {
-  display: block;
-  /* Offset the white padding baked into the wordmark. */
-  margin-inline-start: -7px;
-  object-fit: cover;
-  object-position: center 53%;
-}
-
-h1 {
-  font-size: clamp(2rem, 7vw, 3rem);
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-}
-
-p {
-  line-height: 1.5;
-}
-
-.apk {
-  display: block;
-  padding: 1rem;
-  border-radius: 999px;
-  background: #c1ff72;
-  color: #000;
-  font-weight: 600;
-  text-align: center;
+.download-skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+  padding: 12px 16px;
+  border-radius: 100px;
+  background: var(--life-lime);
+  font-weight: 700;
   text-decoration: none;
+  transform: translateY(-160%);
 }
 
-a:focus-visible {
-  outline: 3px solid #166534;
-  outline-offset: 4px;
+.download-skip:focus {
+  transform: none;
+}
+
+.life-download main {
+  flex: 1;
+}
+
+.life-download .download-mobile-menu {
+  display: none;
+}
+
+.download-install {
+  border-block: 1px solid var(--life-line);
+  background: #fff;
+}
+
+@media (max-width: 850px) {
+  .life-download .download-mobile-menu {
+    display: block;
+  }
+
+  .download-mobile-menu > summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .download-mobile-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .download-mobile-menu[open] > summary {
+    background: var(--life-lilac);
+  }
+
+  .life-download .download-mobile-menu[open] nav {
+    display: grid;
+    gap: 0;
+  }
 }

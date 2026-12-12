@@ -1,85 +1,62 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 
 describe('Kouponly student ecosystem home', () => {
-  it('renders the landing page with stable deep links', () => {
+  it('keeps existing deep links and makes the student routes easy to find', () => {
     const { container } = render(<App />)
-    const sections = container.querySelectorAll('.redesign-section')
 
-    expect(sections).toHaveLength(5)
-    expect(sections[0]).toHaveAttribute('id', 'hero')
-    expect(sections[1]).toHaveAttribute('id', 'what-is-it')
-    expect(sections[2]).toHaveAttribute('id', 'who-is-it-for')
-    expect(sections[3]).toHaveAttribute('id', 'why')
-    expect(sections[4]).toHaveAttribute('id', 'contact')
-  })
-
-  it('publishes the requested product narrative', () => {
-    render(<App />)
-
+    for (const id of ['hero', 'what-is-it', 'who-is-it-for', 'why', 'contact']) {
+      expect(container.querySelector(`#${id}`)).toBeInTheDocument()
+    }
     expect(
-      screen.getByRole('heading', { name: 'Bridging the gap between Brands & Gen-Z.' }),
+      screen.getByRole('heading', { level: 1, name: 'College life. But better.' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'What is Kouponly?' })).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'A Platform built to bridge the gap between students and businesses in India, where students grow, while businesses engage with the next generation.',
-      ),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Who is it for?' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Students' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Vendors' })).toBeInTheDocument()
-    expect(screen.getByText('Save')).toBeInTheDocument()
-    expect(screen.getByText('Reach')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Why?' })).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'Students aren’t just tomorrow’s customers. They’re the future doctors who will care for us, the engineers who will build around us, and the entrepreneurs who will create what does not yet exist.',
-      ),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'They’re the educators who will shape generations, the creators who will influence culture, and the leaders who will make decisions that affect us all. Their ambitions today will become the world we live in tomorrow.',
-      ),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: 'Let’s build the student ecosystem together.' }),
-    ).toBeInTheDocument()
-    const contactLinks = screen.getAllByRole('link', { name: 'info@kouponly.in' })
-    expect(contactLinks).toHaveLength(1)
-    contactLinks.forEach((link) =>
-      expect(link).toHaveAttribute('href', 'mailto:info@kouponly.in'),
-    )
-    expect(screen.queryByRole('img')).not.toBeInTheDocument()
-  })
-
-  it('keeps the requested calls to action accessible', () => {
-    render(<App />)
-
-    const waitlistLinks = screen.getAllByRole('link', { name: 'Join the waitlist' })
-    expect(waitlistLinks).toHaveLength(2)
-    waitlistLinks.forEach((link) => expect(link).toHaveAttribute('href', '/waitlist'))
-    const founderLinks = screen.getAllByRole('link', { name: 'Meet the founders' })
-    expect(founderLinks).toHaveLength(2)
-    founderLinks.forEach((link) => expect(link).toHaveAttribute('href', '/founders'))
-    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
-      'href',
-      '/privacy',
-    )
-    expect(screen.getByRole('link', { name: 'Terms and Conditions' })).toHaveAttribute(
-      'href',
-      '/terms',
-    )
-  })
-
-  it('exposes one primary heading and a skip link', () => {
-    render(<App />)
-
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('link', { name: 'Skip to Kouponly' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute(
       'href',
       '#main-content',
+    )
+    expect(screen.getByRole('link', { name: 'Explore Kouponly' })).toHaveAttribute(
+      'href',
+      '#explore',
+    )
+    expect(
+      within(screen.getByRole('banner')).getByRole('link', { name: 'Get the app' }),
+    ).toHaveAttribute('href', '/download')
+    expect(screen.getByRole('link', { name: 'Meet the founders' })).toHaveAttribute(
+      'href',
+      '/founders',
+    )
+  })
+
+  it('prioritizes waitlist access for iPhone when the App Store link is unavailable', () => {
+    const userAgent = vi
+      .spyOn(window.navigator, 'userAgent', 'get')
+      .mockReturnValue('iPhone')
+    try {
+      render(<App />)
+      expect(
+        within(screen.getByRole('banner')).getByRole('link', {
+          name: 'Join the waitlist',
+        }),
+      ).toHaveAttribute('href', '/waitlist')
+    } finally {
+      userAgent.mockRestore()
+    }
+  })
+
+  it('shows creator interest separately from app functionality', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Earn' }))
+    const panel = screen.getByRole('tabpanel', { name: 'Earn' })
+    expect(panel).toHaveTextContent('Creator interest open')
+    expect(within(panel).getByRole('link', { name: 'Become a creator' })).toHaveAttribute(
+      'href',
+      '/ugc-marketing#creators',
+    )
+    expect(screen.getByRole('link', { name: 'Get workshop updates' })).toHaveAttribute(
+      'href',
+      '/waitlist',
     )
   })
 
@@ -236,7 +213,9 @@ describe('Kouponly student ecosystem home', () => {
 
     render(<App />)
 
-    expect(screen.getByRole('heading', { name: 'Simple terms for using Kouponly.' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Simple terms for using Kouponly.' }),
+    ).toBeInTheDocument()
     expect(screen.getByText('Waitlist information')).toBeInTheDocument()
 
     window.history.replaceState(null, '', '/')
@@ -247,7 +226,9 @@ describe('Kouponly student ecosystem home', () => {
 
     render(<App />)
 
-    expect(screen.getByRole('heading', { name: 'We’re here to help.' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'We’re here to help.' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'info@kouponly.in' })).toHaveAttribute(
       'href',
       'mailto:info@kouponly.in',
@@ -264,7 +245,9 @@ describe('Kouponly student ecosystem home', () => {
     expect(
       screen.getByRole('heading', { name: 'Request deletion of your Kouponly account.' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Request account deletion at info@kouponly.in' })).toHaveAttribute(
+    expect(
+      screen.getByRole('link', { name: 'Request account deletion at info@kouponly.in' }),
+    ).toHaveAttribute(
       'href',
       'mailto:info@kouponly.in?subject=Delete%20my%20Kouponly%20account',
     )

@@ -10,6 +10,16 @@ import './styles.css'
 import './redesign.css'
 import App from './App'
 
+function handleNavigationTransition(event: PageRevealEvent | PageSwapEvent) {
+  void event.viewTransition?.ready.catch((error: unknown) => {
+    // A new navigation can cancel the previous transition before its snapshot is ready.
+    if (!(error instanceof DOMException) || error.name !== 'AbortError') throw error
+  })
+}
+
+window.addEventListener('pagereveal', handleNavigationTransition)
+window.addEventListener('pageswap', handleNavigationTransition)
+
 const root = document.getElementById('root')
 
 if (!root) {
