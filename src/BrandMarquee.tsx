@@ -1,14 +1,9 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 
 const phrases = ['Save more', 'Earn more', 'Grow together', 'Live more']
 
-function Band({ lastSeparator = false }: { lastSeparator?: boolean }) {
-  return phrases.map((phrase, index) => (
-    <Fragment key={phrase}>
-      <span>{phrase}</span>
-      {(lastSeparator || index < phrases.length - 1) && <b aria-hidden="true">✳</b>}
-    </Fragment>
-  ))
+function Band() {
+  return phrases.map((phrase) => <span key={phrase}>{phrase}</span>)
 }
 
 export function BrandMarquee() {
@@ -21,10 +16,10 @@ export function BrandMarquee() {
       <div className="life-marquee-viewport" aria-hidden="true">
         <div className="life-marquee-track">
           <div className="life-marquee-group">
-            <Band lastSeparator />
+            <Band />
           </div>
           <div className="life-marquee-group">
-            <Band lastSeparator />
+            <Band />
           </div>
         </div>
       </div>

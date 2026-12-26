@@ -240,13 +240,6 @@ export function ProductOnboarding() {
       <ol className="life-onboarding" data-motion="steps">
         {steps.map((step) => (
           <li key={step.name}>
-            <div className="life-onboarding-shot">
-              <img
-                src={`/lifestyle/product/${step.image}.webp`}
-                alt={step.alt}
-                loading="lazy"
-              />
-            </div>
             <h3>{step.name}</h3>
             <p>{step.copy}</p>
           </li>

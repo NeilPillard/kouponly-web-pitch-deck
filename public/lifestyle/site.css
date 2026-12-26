@@ -1454,3 +1454,25 @@ body:has(:is(.life, .life-waitlist)) {
     transition: none;
   }
 }
+
+.life-logo-image {
+  display: block;
+  width: 130px;
+  height: auto;
+}
+
+.life-hero-photo {
+  inset: 0;
+}
+
+.life-footer-grid {
+  align-items: start;
+}
+
+.life-footer nav strong {
+  line-height: 1.4;
+}
+
+.life-onboarding li {
+  min-width: 0;
+}

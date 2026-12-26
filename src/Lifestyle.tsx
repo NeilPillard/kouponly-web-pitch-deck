@@ -4,8 +4,8 @@ import { useLifestyleMotion } from './lifestyle-motion'
 import { whatsappCommunity } from './community-link'
 import { getStudentAction } from './student-availability'
 import { lifestyleMetadata } from './lifestyle-metadata'
-import { campusPhoto, exploreLinks, explorePhone, navigation } from './lifestyle-shell'
-import { ProductOnboarding, ProductShowcase } from './StudentProduct'
+import { campusPhoto, exploreLinks, navigation } from './lifestyle-shell'
+import { ProductOnboarding } from './StudentProduct'
 import './lifestyle.css'
 
 const contactEmail = 'info@kouponly.in'
@@ -24,48 +24,34 @@ const discover = [
     categories: ['Food & cafés', 'Fitness', 'Shopping', 'Entertainment'],
   },
   {
-    id: 'earn',
-    name: 'Earn',
-    status: 'Creator interest open',
-    title: 'Bring your ideas to the brief.',
-    copy: 'Share what you make and hear from us if a future creator brief is a fit.',
-    image: 'creator',
-    alt: 'A student filming a friend on a campus stairway',
-    href: '/ugc-marketing#creators',
-    action: 'Become a creator',
-    categories: null,
-  },
-  {
     id: 'workshops',
     name: 'Grow',
-    status: 'Launch updates',
+    status: 'Explore',
     title: 'Learn outside class.',
-    copy: 'Hear when hands-on workshops and skill-sharing sessions are coming to your city.',
+    copy: 'Explore hands-on workshops and opportunities to learn outside class.',
     image: 'workshop',
     alt: 'Students learning how to screen-print at a workshop',
-    href: '/waitlist',
-    action: 'Get workshop updates',
+    href: '/workshops',
+    action: 'Explore workshops',
     categories: null,
   },
   {
     id: 'events',
     name: 'Live & belong',
-    status: 'Launch updates',
+    status: 'Explore',
     title: 'Your weekends deserve better plans.',
-    copy: 'Get updates on the experiences we’re planning for students.',
+    copy: 'Explore Kouponly events and experiences for students.',
     image: 'event',
     alt: 'Friends at an outdoor campus music event',
-    href: '/waitlist',
-    action: 'Get event updates',
+    href: '/events',
+    action: 'Explore events',
     categories: ['Music', 'Sports', 'Meetups', 'Creative activities'],
   },
 ] as const
 
 function Wordmark() {
   return (
-    <span className="life-wordmark">
-      koup<span>o</span>nly
-    </span>
+    <img className="life-logo-image" src="/kouponly-logo.webp" alt="" />
   )
 }
 
@@ -214,11 +200,11 @@ function SiteFooter() {
           <nav aria-label="For students">
             <strong>Students</strong>
             <a href="/#deals">Student deals</a>
-            <a href="/#events">Events</a>
-            <a href="/#community">Community</a>
+            <a href="/events">Events</a>
+            <a href="/community">Community</a>
             <a href="/download">Get the app</a>
             <a href="/waitlist">Get launch updates</a>
-            <a href="/ugc-marketing#creators">Become a creator</a>
+            <a href="/community#apply">Campus ambassador program</a>
           </nav>
           <nav aria-label="For businesses">
             <strong>Businesses</strong>
@@ -312,9 +298,7 @@ function Hero() {
       data-motion-hero
     >
       <div className="life-hero-copy">
-        <p className="life-kicker">
-          <span aria-hidden="true">✳</span> Built for student life in India
-        </p>
+        <p className="life-kicker">Built for student life in India</p>
         <h1 id="life-title">
           <span className="life-hero-line">College life.</span>{' '}
           <span className="life-hero-line">
@@ -322,8 +306,8 @@ function Hero() {
           </span>
         </h1>
         <p className="life-hero-description">
-          Discover student deals near you. Get updates on creator opportunities, workshops
-          and what’s happening after class.
+          Find student deals in the app, explore current events and discover workshops and
+          opportunities.
         </p>
         <div className="life-actions">
           <Action href={studentAction.href} tone="lime" magnetic>
@@ -342,13 +326,6 @@ function Hero() {
       <div className="life-hero-art" data-motion-pointer data-motion-loop>
         <div className="life-hero-photo">
           <img {...campusPhoto} fetchPriority="high" />
-        </div>
-        <figure className="life-hero-phone">
-          <img {...explorePhone} fetchPriority="low" />
-          <figcaption>Explore in Kouponly</figcaption>
-        </figure>
-        <div className="life-hero-sticker" aria-hidden="true">
-          <span>✳</span>
         </div>
       </div>
     </section>
@@ -371,8 +348,8 @@ function Discovery() {
           </h2>
         </div>
         <p>
-          Find student offers now and discover what’s coming next for creators, workshops
-          and days out.
+          Discover student deals in the app and explore events, workshops and
+          opportunities.
         </p>
       </div>
       <div className="life-discovery-grid">
@@ -482,9 +459,8 @@ const studentQuestions = [
     question: 'Where can I get Kouponly?',
     answer: (
       <>
-        The Android APK is on the <a href="/download">download page</a>, along with
-        installation steps. Join the <a href="/waitlist">waitlist</a> for launch updates
-        if you use iPhone.
+        Get Kouponly from the App Store or Google Play on the{' '}
+        <a href="/download">download page</a>.
       </>
     ),
   },
@@ -585,36 +561,7 @@ export function StudentHome() {
       <Hero />
       <BrandMarquee />
       <Discovery />
-      <ProductShowcase />
       <StudentDay />
-      <section
-        className="life-community"
-        id="community"
-        aria-labelledby="community-title"
-      >
-        <div className="life-wrap life-split" id="who-is-it-for">
-          <div className="life-photo-wall" data-motion="wall">
-            <Photo
-              image="friends"
-              alt="Friends laughing as they walk across a sunny campus"
-            />
-            <Photo image="sports" alt="Students playing badminton outdoors" />
-            <Photo
-              image="community-evening"
-              alt="Friends talking over chai on a terrace"
-            />
-          </div>
-          <div className="life-split-copy" data-motion="heading">
-            <p className="life-kicker">Community</p>
-            <h2 id="community-title">The best part of college isn’t always in class.</h2>
-            <p>
-              Get deals and updates in our WhatsApp community. We’re building more ways to
-              meet people through shared interests and local events.
-            </p>
-            <Action href={whatsappCommunity}>Join the WhatsApp community</Action>
-          </div>
-        </div>
-      </section>
       <ProductOnboarding />
       <section
         className="life-business-band"
@@ -677,18 +624,21 @@ export function StudentHome() {
               Partner with us <Arrow />
             </a>
           </div>
-          <span className="life-final-mark" aria-hidden="true">
-            ✳
-          </span>
         </div>
       </section>
     </PublicPage>
   )
 }
 
-type EnquiryKind = 'partner' | 'campaign' | 'creator'
+type EnquiryKind = 'partner' | 'campaign' | 'creator' | 'ambassador'
 
 const enquiries = {
+  ambassador: {
+    title: 'Apply for the campus ambassador program.',
+    subject: 'Kouponly campus ambassador application',
+    prompt: 'Tell us about your availability and why you want to join.',
+    organization: 'College name',
+  },
   partner: {
     title: 'Tell us about your business.',
     subject: 'Kouponly business partnership',
@@ -818,12 +768,17 @@ export function BusinessPage() {
           <p className="life-kicker">For businesses</p>
           <h1>Good businesses deserve to be discovered.</h1>
           <p>
-            Bring your venue, student offers and local experiences closer to India’s
-            student community.
+            List your business or brands on Kouponly. Sign up, then contact our team to
+            get started.
           </p>
-          <Action href="#partner" tone="lime">
-            Become a partner
-          </Action>
+          <div className="life-actions">
+            <Action href="/download" tone="lime">
+              Get the Kouponly app
+            </Action>
+            <a className="life-text-link" href="#partner">
+              Contact us <Arrow />
+            </a>
+          </div>
         </div>
         <div className="life-partner-photo">
           <Photo
@@ -853,27 +808,18 @@ export function BusinessPage() {
         <ol className="life-steps" data-motion="steps">
           <li>
             <span aria-hidden="true">01</span>
-            <h3>Introduce your business</h3>
-            <p>
-              Share where you operate, what you offer and which students you’d like to
-              reach.
-            </p>
+            <h3>Sign up</h3>
+            <p>Sign up for Kouponly with your business details.</p>
           </li>
           <li>
             <span aria-hidden="true">02</span>
-            <h3>Agree on an offer</h3>
-            <p>
-              Plan the student benefit or experience with our team, including dates and
-              redemption terms.
-            </p>
+            <h3>Contact us</h3>
+            <p>Contact our team and tell us which business or brands you want to list.</p>
           </li>
           <li>
             <span aria-hidden="true">03</span>
-            <h3>Get ready for students</h3>
-            <p>
-              Confirm how students will discover the offer and what your team needs to
-              honour it.
-            </p>
+            <h3>List your business</h3>
+            <p>Our team will help you prepare your listing for students.</p>
           </li>
         </ol>
         <EnquiryForm kind="partner" id="partner" />
@@ -893,15 +839,15 @@ export function UgcPage() {
       <section className="life-creator-hero" data-motion-intro>
         <div className="life-wrap life-split">
           <div className="life-split-copy">
-            <p className="life-kicker">Student-led marketing</p>
+            <p className="life-kicker">For organizations and companies</p>
             <h1>
               Made by students.
               <br />
               Built for brands.
             </h1>
             <p>
-              Plan short-form content, campus activations and product storytelling with
-              student creators.
+              Reach students through advertising in the Kouponly app and across our social
+              channels. Share your campaign goals with our team.
             </p>
             <div className="life-actions">
               <Action href="#campaign" tone="lime">
@@ -928,8 +874,8 @@ export function UgcPage() {
         <div className="life-section-heading">
           <h2 id="formats-title">What we can make together.</h2>
           <p>
-            Illustrative campaign formats. We’ll agree the approach and deliverables
-            together before production.
+            Explore campaign formats for in-app advertising and social media. We’ll agree
+            on the approach and deliverables with your team.
           </p>
         </div>
         <CreatorFormats />
@@ -965,7 +911,88 @@ export function UgcPage() {
           </li>
         </ol>
         <EnquiryForm kind="campaign" id="campaign" />
-        <EnquiryForm kind="creator" id="creators" />
+      </section>
+    </PublicPage>
+  )
+}
+
+export function CommunityPage() {
+  return (
+    <PublicPage metadata={lifestyleMetadata['/community']}>
+      <section className="life-community">
+        <div className="life-wrap life-split">
+          <div className="life-photo-wall">
+            <Photo image="friends" alt="Friends on campus" />
+            <Photo image="sports" alt="Students playing badminton" />
+            <Photo image="community-evening" alt="Students spending time together" />
+          </div>
+          <div className="life-split-copy">
+            <p className="life-kicker">Kouponly Community</p>
+            <h1>Campus Ambassador Program</h1>
+            <p>
+              Represent Kouponly at your college. We welcome students from colleges across
+              India, with one male and one female ambassador per college.
+            </p>
+            <Action href="#apply" tone="lime">
+              Apply to be an ambassador
+            </Action>
+          </div>
+        </div>
+      </section>
+      <section className="life-wrap life-section">
+        <div className="life-section-heading">
+          <h2>What to expect</h2>
+        </div>
+        <ol className="life-steps">
+          <li>
+            <span>01</span>
+            <h3>Represent your college</h3>
+            <p>Promote Kouponly and represent the brand at your university.</p>
+          </li>
+          <li>
+            <span>02</span>
+            <h3>Commit part time</h3>
+            <p>Participate throughout the program alongside your studies.</p>
+          </li>
+          <li>
+            <span>03</span>
+            <h3>Earn experience</h3>
+            <p>
+              Receive an internship certificate for your efforts. Strong performers may
+              have an opportunity to join full time.
+            </p>
+          </li>
+        </ol>
+        <EnquiryForm kind="ambassador" id="apply" />
+      </section>
+    </PublicPage>
+  )
+}
+
+export function OpportunitiesPage({ kind }: { kind: 'events' | 'workshops' }) {
+  const events = kind === 'events'
+  const title = events ? 'Events & experiences' : 'Workshops & opportunities'
+  return (
+    <PublicPage metadata={lifestyleMetadata[events ? '/events' : '/workshops']}>
+      <section className="life-wrap life-section">
+        <div className="life-section-heading">
+          <h1>{title}</h1>
+        </div>
+        <div className="life-split">
+          <Photo
+            image={events ? 'event' : 'workshop'}
+            alt={events ? 'Campus event' : 'Student workshop'}
+          />
+          <div className="life-split-copy">
+            <h2>{events ? 'Student experiences' : 'Learn outside class'}</h2>
+            <p>
+              {events
+                ? 'Discover Kouponly events and experiences for students. Check back for upcoming dates.'
+                : 'Explore hands-on workshops and opportunities for students. Check back for upcoming sessions.'}
+            </p>
+            <Action href="/community">Explore the community</Action>
+          </div>
+        </div>
       </section>
     </PublicPage>
   )

@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { BusinessPage, StudentHome, UgcPage } from './Lifestyle'
+import {
+  BusinessPage,
+  CommunityPage,
+  StudentHome,
+  UgcPage,
+  OpportunitiesPage,
+} from './Lifestyle'
 import {
   founders,
   marketStats,
@@ -47,7 +53,7 @@ type InvestorSectionProps = {
 function Brand({ dark = false }: { dark?: boolean }) {
   return (
     <span className={`brand${dark ? ' brand--dark' : ''}`}>
-      koup<span>o</span>nly
+      <img className="brand-logo-image" src="/kouponly-logo.webp" alt="Kouponly" />
     </span>
   )
 }
@@ -752,9 +758,6 @@ function WaitlistPage() {
         <section className="waitlist-card" aria-labelledby="waitlist-form-title">
           {status === 'success' ? (
             <div className="waitlist-confirmation" role="status">
-              <span className="life-success-spark" aria-hidden="true">
-                ✳
-              </span>
               <h2 id="waitlist-form-title">Congratulations, you're in the waitlist.</h2>
             </div>
           ) : (
@@ -1650,6 +1653,9 @@ export default function App() {
 
   const path = window.location.pathname.replace(/\/$/, '')
   if (path === '/brands' || path === '/for-businesses') return <BusinessPage />
+  if (path === '/community') return <CommunityPage />
+  if (path === '/events' || path === '/workshops')
+    return <OpportunitiesPage kind={path === '/events' ? 'events' : 'workshops'} />
   if (path === '/ugc-marketing') return <UgcPage />
 
   if (

@@ -24,26 +24,30 @@ function download(
 }
 
 describe('QR download endpoint', () => {
-  it('offers the direct APK on Android when Google Play is also configured', async () => {
+  it('shows both store links on desktop when an APK is also configured', async () => {
     const apk =
       'https://github.com/aazam-gh/Kouponlyappv3/releases/download/android-v1.0.2-25/Kouponly.apk'
-    const response = download('Android', { ...stores, ANDROID_APK_URL: apk })
-    expect(response.status).toBe(200)
+    const response = download('Desktop', { ...stores, ANDROID_APK_URL: apk })
     const html = await response.text()
     const page = new DOMParser().parseFromString(html, 'text/html')
-    expect(page.querySelector(`a[href="${apk}"]`)?.textContent).toContain(
-      'Download for Android (APK)',
-    )
-    const invite = Array.from(page.links).find((link) => link.href === whatsappInvite)
-    expect(invite?.textContent).toContain('Join the WhatsApp community')
     expect(
-      page.querySelector('a[aria-label="Kouponly home"]')?.getAttribute('href'),
-    ).toBe('/')
-    expect(html).toContain('If prompted, allow installs from your browser.')
-    expect(html).toContain('Get exclusive deals and alerts')
-    expect(html).not.toContain(stores.GOOGLE_PLAY_URL)
-    expect(html).not.toContain(stores.APP_STORE_URL)
+      page.querySelector(`a[href="${stores.APP_STORE_URL}"]`)?.textContent,
+    ).toContain('Download on the App Store')
+    expect(
+      page.querySelector(`a[href="${stores.GOOGLE_PLAY_URL}"]`)?.textContent,
+    ).toContain('Get it on Google Play')
+    expect(html).not.toContain(apk)
+    expect(Array.from(page.links).some((link) => link.href === whatsappInvite)).toBe(true)
     expect(response.headers.get('Content-Security-Policy')).toContain("img-src 'self'")
+  })
+
+  it('redirects Android to Google Play even when an APK is configured', () => {
+    const response = download('Android', {
+      ...stores,
+      ANDROID_APK_URL:
+        'https://github.com/aazam-gh/Kouponlyappv3/releases/download/android-v1.0.2-25/Kouponly.apk',
+    })
+    expect(response.headers.get('Location')).toBe(stores.GOOGLE_PLAY_URL)
   })
 
   it('falls back to Google Play when the APK host is invalid', () => {
@@ -74,18 +78,14 @@ describe('QR download endpoint', () => {
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)',
     'Googlebot',
-  ])(
-    'keeps store links off the page for unidentified or desktop agents: %s',
-    async (agent) => {
-      const response = download(agent)
-      const html = await response.text()
-      expect(response.status).toBe(200)
-      expect(response.headers.has('Location')).toBe(false)
-      expect(html).not.toContain(stores.APP_STORE_URL)
-      expect(html).not.toContain(stores.GOOGLE_PLAY_URL)
-      expect(html).toContain('href="/waitlist"')
-    },
-  )
+  ])('shows store choices for unidentified or desktop agents: %s', async (agent) => {
+    const response = download(agent)
+    const html = await response.text()
+    expect(response.status).toBe(200)
+    expect(response.headers.has('Location')).toBe(false)
+    expect(html).toContain(stores.APP_STORE_URL)
+    expect(html).toContain(stores.GOOGLE_PLAY_URL)
+  })
 
   it.each(['iPhone', 'Android', 'Desktop'])(
     'shows a useful pre-launch page for %s',
@@ -114,7 +114,7 @@ describe('QR download endpoint', () => {
       const response = download(agent, env)
       expect(response.status).toBe(200)
       expect(response.headers.has('Location')).toBe(false)
-      expect(await response.text()).not.toContain(availableLink)
+      expect(await response.text()).toContain(availableLink)
     },
   )
 

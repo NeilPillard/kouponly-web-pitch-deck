@@ -64,7 +64,13 @@ export default defineConfig({
           const index = bundle['index.html']
           if (index?.type !== 'asset' || typeof index.source !== 'string') return
 
-          for (const path of ['/brands', '/ugc-marketing'] as const) {
+          for (const path of [
+            '/brands',
+            '/ugc-marketing',
+            '/community',
+            '/events',
+            '/workshops',
+          ] as const) {
             const { title, description } = lifestyleMetadata[path]
             const url = `https://kouponly.in${path}`
             this.emitFile({

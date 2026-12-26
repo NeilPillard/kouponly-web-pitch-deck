@@ -2842,3 +2842,9 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+
+.brand-logo-image {
+  display: block;
+  width: 1.9em;
+  height: auto;
+}

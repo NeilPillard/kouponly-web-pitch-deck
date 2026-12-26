@@ -4,6 +4,19 @@ export const lifestyleMetadata = {
     description:
       'Discover student deals, local experiences and creator opportunities with Kouponly in India.',
   },
+  '/events': {
+    title: 'Events and Experiences | Kouponly',
+    description: 'Explore Kouponly events and experiences for students.',
+  },
+  '/workshops': {
+    title: 'Workshops and Opportunities | Kouponly',
+    description: 'Explore workshops and opportunities for students.',
+  },
+  '/community': {
+    title: 'Campus Ambassadors | Kouponly',
+    description:
+      'Explore the Kouponly campus ambassador internship for students across India.',
+  },
   '/brands': {
     title: 'Partner with Kouponly | For businesses',
     description:
