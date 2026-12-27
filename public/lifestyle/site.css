@@ -1,15 +1,15 @@
 :where(.life, .life-waitlist) {
-  --life-ink: #191a16;
-  --life-paper: #f7f6ef;
-  --life-lime: #c1ff72;
-  --life-purple: #4d32b9;
-  --life-lilac: #e9e1ff;
-  --life-peach: #ffdac7;
-  --life-muted: #505147;
-  --life-line: #d7d7ca;
-  --life-radius: 22px;
-  --life-display: 'Archivo Variable', Arial, sans-serif;
-  --life-body: 'Inter Variable', Arial, sans-serif;
+  --life-ink: #000;
+  --life-paper: #fff;
+  --life-lime: #18b852;
+  --life-contrast: #000;
+  --life-neutral: #f4f4ef;
+  --life-muted: #555;
+  --life-line: #d5d5d5;
+  --life-radius: 0px;
+  --life-display: var(--font-display, 'Archivo Variable', Arial, sans-serif);
+  --life-body: var(--font-sans, 'Inter Variable', Arial, sans-serif);
+  --life-utility: var(--font-mono, 'Space Grotesk', sans-serif);
 }
 
 html:has(.life) {
@@ -18,7 +18,7 @@ html:has(.life) {
 
 html:has(:is(.life, .life-waitlist)),
 body:has(:is(.life, .life-waitlist)) {
-  background: #f7f6ef;
+  background: #fff;
 }
 
 .life {
@@ -30,9 +30,9 @@ body:has(:is(.life, .life-waitlist)) {
 
 .life :is(h1, h2, h3) {
   font-family: var(--life-display);
-  font-weight: 740;
-  line-height: 1.02;
-  letter-spacing: -0.037em;
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
   margin: 0;
   text-wrap: initial;
 }
@@ -62,7 +62,7 @@ body:has(:is(.life, .life-waitlist)) {
 }
 
 .life :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 3px solid #784cff;
+  outline: 3px solid #000;
   outline-offset: 4px;
 }
 
@@ -150,7 +150,7 @@ body:has(:is(.life, .life-waitlist)) {
   padding: 10px 20px;
   border: 1px solid var(--life-ink);
   border-radius: 100px;
-  font: 730 0.91rem/1.25 var(--life-body);
+  font: 600 0.91rem/1.25 var(--life-body);
   cursor: pointer;
   transition:
     background-color 0.18s ease,
@@ -164,8 +164,8 @@ body:has(:is(.life, .life-waitlist)) {
 }
 
 .life-action.life-action--lime {
-  background: var(--life-lime);
-  color: var(--life-ink);
+  background: var(--life-ink);
+  color: #fff;
 }
 
 .life-action.life-action--outline {
@@ -173,8 +173,10 @@ body:has(:is(.life, .life-waitlist)) {
   color: var(--life-ink);
 }
 
-.life-action:hover {
-  box-shadow: 3px 3px 0 var(--life-purple);
+.life .life-action:hover {
+  background: var(--life-lime);
+  color: var(--life-ink);
+  border-color: var(--life-ink);
 }
 
 .life-explore-menu {
@@ -212,7 +214,7 @@ body:has(:is(.life, .life-waitlist)) {
   border: 1px solid var(--life-line);
   border-radius: 12px;
   background: var(--life-paper);
-  box-shadow: 0 10px 24px rgb(25 26 22 / 12%);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 12%);
 }
 .life-explore-menu a {
   display: block;
@@ -244,9 +246,10 @@ body:has(:is(.life, .life-waitlist)) {
   align-items: center;
   gap: 8px;
   width: fit-content;
+  font-family: var(--life-utility);
   font-size: 0.77rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   line-height: 1.3;
   text-transform: uppercase;
 }
@@ -259,7 +262,7 @@ body:has(:is(.life, .life-waitlist)) {
 }
 
 .life-hero .life-kicker span {
-  color: var(--life-purple);
+  color: var(--life-contrast);
   font-size: 1rem;
   line-height: 1;
 }
@@ -267,8 +270,8 @@ body:has(:is(.life, .life-waitlist)) {
 .life-hero h1 {
   margin-block: 25px 29px;
   font-size: clamp(4rem, 7vw, 6.5rem);
-  font-weight: 790;
-  line-height: 0.99;
+  font-weight: 700;
+  line-height: 0.92;
   letter-spacing: -0.05em;
 }
 
@@ -284,9 +287,9 @@ body:has(:is(.life, .life-waitlist)) {
   position: absolute;
   z-index: -1;
   inset: 25% -4% 2% -4%;
-  border-radius: 4px 12px 6px 9px;
+  border-radius: 0;
   background: var(--life-lime);
-  transform: rotate(-4deg);
+  transform: none;
 }
 
 .life .life-platform-note {
@@ -335,7 +338,7 @@ body:has(:is(.life, .life-waitlist)) {
   position: absolute;
   inset: 0 12% 5% 0;
   overflow: hidden;
-  background: #d4c6ad;
+  background: #f4f4ef;
   border-radius: var(--life-radius);
 }
 
@@ -358,7 +361,7 @@ body:has(:is(.life, .life-waitlist)) {
   height: auto;
   border: clamp(4px, 0.55vw, 8px) solid var(--life-ink);
   border-radius: clamp(17px, 2.4vw, 32px);
-  box-shadow: 0 12px 32px rgb(25 26 22 / 22%);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 22%);
 }
 
 .life-hero-phone figcaption {
@@ -385,15 +388,15 @@ body:has(:is(.life, .life-waitlist)) {
   width: clamp(42px, 6.1vw, 81px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--life-lilac);
-  color: var(--life-purple);
+  background: var(--life-neutral);
+  color: var(--life-contrast);
   font-size: clamp(1.4rem, 3vw, 2.8rem);
   transform: rotate(-12deg);
 }
 
 .life-value-strip {
   background: var(--life-ink);
-  color: var(--life-lime);
+  color: var(--life-paper);
 }
 
 .life-value-strip .life-wrap {
@@ -408,7 +411,7 @@ body:has(:is(.life, .life-waitlist)) {
 }
 
 .life-value-strip b {
-  color: var(--life-lilac);
+  color: var(--life-neutral);
 }
 
 .life-section-heading {
@@ -457,10 +460,10 @@ body:has(:is(.life, .life-waitlist)) {
 }
 
 .life-feature--deals {
-  background: #fff4e9;
+  background: #f4f4ef;
 }
 .life-feature--earn {
-  background: var(--life-lilac);
+  background: var(--life-neutral);
 }
 .life-feature--workshops {
   background: #fff;
@@ -530,7 +533,7 @@ body:has(:is(.life, .life-waitlist)) {
 
 .life-card-category span,
 .life-status {
-  border: 1px solid rgb(25 26 22 / 18%);
+  border: 1px solid rgb(0 0 0 / 18%);
   border-radius: 100px;
   padding: 2px 9px;
   background: rgb(255 255 255 / 45%);
@@ -585,7 +588,7 @@ body:has(:is(.life, .life-waitlist)) {
 
 .life-product-tabs button {
   min-height: 44px;
-  border: 1px solid #77786d;
+  border: 1px solid #777;
   border-radius: 100px;
   padding: 6px 19px;
   background: transparent;
@@ -616,9 +619,9 @@ body:has(:is(.life, .life-waitlist)) {
   min-height: 380px;
   align-items: center;
   padding: clamp(20px, 3.6vw, 50px);
-  border: 1px solid #54554c;
+  border: 1px solid #555;
   border-radius: var(--life-radius);
-  background: #262821;
+  background: #222;
 }
 
 .life-product-panel[hidden] {
@@ -638,7 +641,7 @@ body:has(:is(.life, .life-waitlist)) {
 
 .life-product-info > p:not(.life-status) {
   max-width: 39ch;
-  color: #eeeee5;
+  color: #eee;
 }
 
 .life-product-info .life-text-link {
@@ -646,7 +649,7 @@ body:has(:is(.life, .life-waitlist)) {
 }
 
 .life-product-info .life-status {
-  background: var(--life-lilac);
+  background: var(--life-neutral);
   color: var(--life-ink);
 }
 
@@ -657,7 +660,7 @@ body:has(:is(.life, .life-waitlist)) {
   height: clamp(270px, 32vw, 415px);
   overflow: hidden;
   border-radius: 16px;
-  background: var(--life-lilac);
+  background: var(--life-neutral);
 }
 
 .life-product-panel[data-screen='true'] .life-product-visual img {
@@ -700,7 +703,7 @@ body:has(:is(.life, .life-waitlist)) {
   padding-top: 10px;
 }
 .life-day time {
-  color: var(--life-purple);
+  color: var(--life-contrast);
   font-size: 0.84rem;
   font-weight: 760;
 }
@@ -769,7 +772,7 @@ body:has(:is(.life, .life-waitlist)) {
   height: clamp(150px, 19vw, 245px);
   overflow: hidden;
   border: 1px solid var(--life-line);
-  background: #eeeae3;
+  background: #f4f4ef;
   border-radius: 15px;
 }
 
@@ -801,7 +804,7 @@ body:has(:is(.life, .life-waitlist)) {
 }
 
 .life-ugc-band {
-  background: var(--life-lilac);
+  background: var(--life-neutral);
 }
 
 .life-formats {
@@ -884,7 +887,7 @@ body:has(:is(.life, .life-waitlist)) {
 }
 
 .life-community {
-  background: var(--life-lilac);
+  background: var(--life-neutral);
 }
 
 .life-split {
@@ -910,7 +913,7 @@ body:has(:is(.life, .life-waitlist)) {
   overflow: hidden;
   border-radius: var(--life-radius);
   aspect-ratio: 1.2;
-  background: var(--life-lilac);
+  background: var(--life-neutral);
 }
 
 .life-steps {
@@ -961,7 +964,7 @@ body:has(:is(.life, .life-waitlist)) {
 
 .life-final {
   overflow: hidden;
-  background: var(--life-lime);
+  background: var(--life-neutral);
 }
 
 .life-final .life-wrap {
@@ -1020,12 +1023,12 @@ body:has(:is(.life, .life-waitlist)) {
 }
 
 .life-partner-photo {
-  box-shadow: 8px 8px 0 var(--life-lime);
+  box-shadow: none;
 }
 
 .life-creator-photo {
-  border-color: var(--life-lilac);
-  box-shadow: 8px 8px 0 var(--life-purple);
+  border-color: var(--life-neutral);
+  box-shadow: none;
 }
 
 .life-enquiry {
@@ -1075,7 +1078,7 @@ body:has(:is(.life, .life-waitlist)) {
   min-height: 46px;
   padding: 9px 10px;
   color: var(--life-ink);
-  border: 1px solid #77786f;
+  border: 1px solid #777;
   border-radius: 8px;
   background: var(--life-paper);
   font: 1rem var(--life-body);
@@ -1113,7 +1116,7 @@ body:has(:is(.life, .life-waitlist)) {
 
 .life-waitlist .waitlist-header__back:hover,
 .life-waitlist .kicker {
-  color: var(--life-purple);
+  color: var(--life-contrast);
 }
 
 .life-waitlist .waitlist-intro .kicker {
@@ -1163,14 +1166,14 @@ body:has(:is(.life, .life-waitlist)) {
 }
 
 .life-waitlist .waitlist-form__submit:not(:disabled) {
-  background: var(--life-lime);
-  color: var(--life-ink);
+  background: var(--life-ink);
+  color: #fff;
 }
 
 .life-waitlist .waitlist-card {
   border: 1px solid var(--life-ink);
   border-radius: var(--life-radius);
-  box-shadow: 6px 6px 0 var(--life-ink);
+  box-shadow: none;
 }
 
 .life-waitlist .waitlist-card::after {
@@ -1207,7 +1210,7 @@ body:has(:is(.life, .life-waitlist)) {
     inset: 100% 0 auto;
     padding: 12px 32px 20px;
     background: var(--life-paper);
-    box-shadow: 0 8px 0 rgb(25 26 22 / 12%);
+    box-shadow: 0 8px 0 rgb(0 0 0 / 12%);
   }
 
   .life-header nav[data-open='true'] {
@@ -1256,7 +1259,7 @@ body:has(:is(.life, .life-waitlist)) {
     font: 1.24rem/1 var(--life-body);
   }
   .life-menu[aria-expanded='true'] {
-    background: var(--life-lilac);
+    background: var(--life-neutral);
   }
   .life-hero .life-actions {
     gap: 8px 15px;
@@ -1455,7 +1458,7 @@ body:has(:is(.life, .life-waitlist)) {
   }
 }
 
-.life-logo-image {
+.life .life-logo-image {
   display: block;
   width: 130px;
   height: auto;
@@ -1476,3 +1479,66 @@ body:has(:is(.life, .life-waitlist)) {
 .life-onboarding li {
   min-width: 0;
 }
+
+/* The original founders page is the public site's visual reference. */
+.life-header-row {
+  min-height: 76px;
+}
+
+.life .life-action:focus-visible {
+  outline-color: var(--life-ink);
+}
+
+.life
+  :is(.life-business-band, .life-creator-hero, .life-feature--events, .life-product)
+  .life-action {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+
+.life
+  :is(.life-business-band, .life-creator-hero, .life-feature--events, .life-product)
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: var(--life-lime);
+}
+
+.life
+  :is(.life-business-band, .life-creator-hero, .life-feature--events, .life-product)
+  .life-action:hover {
+  background: var(--life-lime);
+  color: #000;
+  border-color: var(--life-lime);
+}
+
+.life-header .life-action {
+  min-height: 44px;
+  font-size: 0.78rem;
+}
+
+.life-waitlist .waitlist-form__submit:not(:disabled):hover {
+  background: var(--life-lime);
+  color: var(--life-ink);
+}
+
+@media (max-width: 760px) {
+  .life-header-row {
+    min-height: 66px;
+  }
+}
+
+
+/* Three equally weighted student pillars and one unified business footer. */
+.life-footer-grid { grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)); }
+.life-discovery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.life-discovery-grid .life-discovery-card { grid-column: auto; grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-content: stretch; background: #fff; }
+.life-discovery-grid .life-card-photo { position: relative; order: 0; height: clamp(155px, 18vw, 240px); min-height: 0; }
+.life-discovery-grid .life-card-photo img { position: static; width: 100%; height: 100%; object-fit: cover; }
+.life-discovery-grid .life-card-copy { align-content: start; }
+.life-discovery-grid .life-feature--deals .life-card-category span { background: #18b852; color: #000; }
+@media (max-width: 900px) {
+  .life-discovery-grid { grid-template-columns: 1fr; }
+  .life-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.legacy-section-anchor { position: absolute; }

@@ -1,24 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://kouponly.in/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://kouponly.in/brands</loc>
-  </url>
-  <url>
-    <loc>https://kouponly.in/ugc-marketing</loc>
-  </url>
-  <url>
-    <loc>https://kouponly.in/privacy</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://kouponly.in/delete-account</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
-  </url>
+  <url><loc>https://kouponly.in/</loc></url>
+  <url><loc>https://kouponly.in/students</loc></url>
+  <url><loc>https://kouponly.in/brands</loc></url>
+  <url><loc>https://kouponly.in/community</loc></url>
+  <url><loc>https://kouponly.in/founders</loc></url>
+  <url><loc>https://kouponly.in/careers</loc></url>
+  <url><loc>https://kouponly.in/contact</loc></url>
+  <url><loc>https://kouponly.in/support</loc></url>
+  <url><loc>https://kouponly.in/privacy</loc></url>
+  <url><loc>https://kouponly.in/terms</loc></url>
+  <url><loc>https://kouponly.in/delete-account</loc></url>
 </urlset>

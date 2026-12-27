@@ -2,7 +2,7 @@
   --wine: #000;
   --wine-bright: #000;
   --ink: #000;
-  --lime: #c1ff72;
+  --lime: #18b852;
   --paper: #f4f4ef;
   --rose: #8f8f86;
   --page: min(calc(100% - 48px), 1240px);
@@ -1529,11 +1529,11 @@ h2 {
 }
 
 .investor-section--wine {
-  background: #120204;
+  background: #000;
 }
 
 .investor-section--ink {
-  background: #120204;
+  background: #000;
 }
 
 .investor-section--lime {
@@ -1586,7 +1586,7 @@ h2 {
 .hero-section {
   min-height: calc(100svh - var(--header-height));
   background:
-    radial-gradient(circle at 80% 45%, rgba(197, 255, 61, 0.1), transparent 32%), #120204;
+    radial-gradient(circle at 80% 45%, rgba(24, 184, 82, 0.1), transparent 32%), #000;
 }
 
 .hero-section .section-shell {
@@ -1737,7 +1737,7 @@ h2 {
   margin-top: 16px;
   padding: 12px 13px;
   color: #66595b;
-  border: 1px solid rgba(23, 3, 6, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 12px;
   background: #fff;
 }
@@ -1752,7 +1752,7 @@ h2 {
   color: #fff;
   border-radius: 18px;
   background:
-    radial-gradient(circle at 88% 22%, rgba(197, 255, 61, 0.36), transparent 22%),
+    radial-gradient(circle at 88% 22%, rgba(24, 184, 82, 0.36), transparent 22%),
     linear-gradient(145deg, #8e1423, #39050b);
 }
 
@@ -1800,7 +1800,7 @@ h2 {
   padding: 7px;
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0 4px 18px rgba(23, 3, 6, 0.07);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
 }
 
 .offer-row div {
@@ -1872,7 +1872,7 @@ h2 {
 .screen-verification label span {
   padding: 15px;
   color: #66595b;
-  border: 1px solid rgba(23, 3, 6, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 12px;
   background: #fff;
   font-weight: 450;
@@ -1910,7 +1910,7 @@ h2 {
   gap: 14px;
   margin-top: 36px;
   padding: 18px;
-  border: 1px solid rgba(23, 3, 6, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 16px;
   background: #fff;
   text-align: left;
@@ -1935,10 +1935,10 @@ h2 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   align-items: center;
-  border: 1px solid rgba(23, 3, 6, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 8px 26px rgba(23, 3, 6, 0.12);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.12);
   backdrop-filter: blur(14px);
 }
 
@@ -2157,7 +2157,7 @@ h2 {
 
 .projection-grid figure,
 .contact-card {
-  box-shadow: 0 16px 50px rgba(23, 3, 6, 0.14);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.14);
 }
 
 @media (max-width: 1050px) {
@@ -2212,7 +2212,7 @@ h2 {
     opacity: 0;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 18px;
-    background: rgba(23, 3, 6, 0.96);
+    background: rgba(0, 0, 0, 0.96);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     transform: translateY(-8px) scale(0.98);
     transition:
@@ -2567,7 +2567,7 @@ h2 {
   width: min(calc(100% - 48px), 1240px);
 }
 .investor-page {
-  background: #120204;
+  background: #000;
 }
 
 @media (max-width: 720px) {
@@ -3154,7 +3154,7 @@ body:has(.redesign-home),
   margin-bottom: 34px;
 }
 
-.redesign-founders h2 {
+.redesign-founders :is(h1, h2) {
   max-width: 820px;
   font-size: clamp(3.4rem, 7.5vw, 8rem);
   letter-spacing: -0.04em;

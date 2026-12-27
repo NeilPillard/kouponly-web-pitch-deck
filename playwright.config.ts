@@ -20,6 +20,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173',
     browserName: 'chromium',
+    ...(process.env.PLAYWRIGHT_CHROME ? { channel: 'chrome' } : {}),
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },

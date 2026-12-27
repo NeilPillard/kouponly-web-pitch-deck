@@ -1,14 +1,10 @@
-export const exploreLinks = [
-  { label: 'Student deals', href: '/#deals' },
-  { label: 'Events & experiences', href: '/events' },
-  { label: 'Earn opportunities', href: '/#earn' },
-  { label: 'Workshops & activities', href: '/workshops' },
-]
-
 export const navigation = [
-  { label: 'Community', href: '/community' },
-  { label: 'For businesses', href: '/brands' },
-  { label: 'For brands', href: '/ugc-marketing' },
+  { label: 'Home', href: '/' },
+  { label: 'For Students', href: '/students' },
+  { label: 'Team', href: '/founders' },
+  { label: 'Careers', href: '/careers' },
+  { label: 'Contact', href: '/contact' },
+  { label: 'Blog', href: '/community' },
 ]
 
 export const campusPhoto = {

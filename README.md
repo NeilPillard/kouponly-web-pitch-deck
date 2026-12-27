@@ -130,3 +130,18 @@ To use a licensed Neue Montreal webfont later:
 4. Keep Geist Sans as the fallback.
 
 Do not commit font files unless the license explicitly allows web distribution.
+
+## Marketing site: forms and conversion metrics
+
+The public pages are pre-rendered during `npm run build`. Legacy pages redirect to the consolidated student, community, or business pages. The download route directs phone visitors to the configured app stores and shows a QR code on desktop.
+
+Local Vite preview sends **no real email**. Valid vendor and general enquiries write test messages to `kouponly-local-email-outbox.jsonl` in the OS temporary directory. Test click and submission events write to `kouponly-local-conversions.jsonl` in that directory. Only use synthetic details in local QA.
+
+Before production deployment, configure the following using the approved Cloudflare Pages secret/configuration workflow:
+
+- `RESEND_API_KEY`: transactional mail API key for a verified sending domain.
+- `ENQUIRY_FROM_EMAIL`: verified sender address in that domain. All submissions are addressed to `info@kouponly.in`; the sender's address is used only as reply-to.
+- `TURNSTILE_SECRET_KEY`: secret matching the existing website Turnstile site key. Permit the production hostname on the widget.
+- Apply the D1 migration `0004_conversion_metrics.sql` to enable aggregate daily counters. This is independent of enquiry delivery. The authenticated `/admin` page reports the last 30 days. Clicks are intent signals, not verified installs/follows, and are not deduplicated.
+
+Before publishing, verify end-to-end production email delivery with one authorized test enquiry, verify app-store destinations, run Lighthouse/Core Web Vitals on production, and submit the sitemap in Google Search Console. No deployment is needed for local preview.
