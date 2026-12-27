@@ -94,7 +94,7 @@ describe('QR download endpoint', () => {
       const html = await response.text()
       const page = new DOMParser().parseFromString(html, 'text/html')
       expect(response.status).toBe(200)
-      expect(html).toContain('Kouponly is coming soon')
+      expect(html).toContain('Store links are currently unavailable')
       expect(html).toContain('href="/waitlist"')
       expect(Array.from(page.links).some((link) => link.href === whatsappInvite)).toBe(
         true,

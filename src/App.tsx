@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { canonicalPage, lifestyleMetadata, noIndexPaths } from './lifestyle-metadata'
 import {
   BusinessPage,
   CommunityPage,
+  CareersPage,
   StudentHome,
-  UgcPage,
-  OpportunitiesPage,
+  StudentsPage,
+  AboutPage,
+  ContactPage,
+  NotFound,
+  PublicPage,
 } from './Lifestyle'
 import {
   founders,
@@ -50,10 +55,14 @@ type InvestorSectionProps = {
   children: ReactNode
 }
 
-function Brand({ dark = false }: { dark?: boolean }) {
+function Brand({ onDark = false }: { onDark?: boolean }) {
   return (
-    <span className={`brand${dark ? ' brand--dark' : ''}`}>
-      <img className="brand-logo-image" src="/kouponly-logo.webp" alt="Kouponly" />
+    <span className={`brand${onDark ? '' : ' brand--dark'}`}>
+      <img
+        className="brand-logo-image"
+        src={onDark ? '/kouponly-wordmark-light.webp' : '/kouponly-wordmark.webp'}
+        alt="Kouponly"
+      />
     </span>
   )
 }
@@ -116,7 +125,7 @@ function SiteHeader({
     <header className={`site-header${menuOpen ? ' is-menu-open' : ''}`}>
       <div className="site-header__inner">
         <a className="site-logo" href="#slide-1" aria-label="Kouponly home">
-          <Brand />
+          <Brand onDark />
         </a>
         <button
           className="menu-toggle"
@@ -478,7 +487,7 @@ function SiteFooter() {
   return (
     <footer className="site-footer">
       <a href="#slide-1" aria-label="Back to Kouponly overview">
-        <Brand />
+        <Brand onDark />
       </a>
       <p>Investor overview · Management estimates noted throughout.</p>
       <div className="site-footer__links">
@@ -982,265 +991,235 @@ function WaitlistPage() {
 
 function PrivacyPage() {
   return (
-    <div className="privacy-page">
-      <header className="privacy-header">
-        <a className="site-logo" href="/" aria-label="Kouponly home">
-          <Brand />
-        </a>
-        <a className="waitlist-header__back" href="/waitlist">
-          Waitlist <span aria-hidden="true">↗</span>
-        </a>
-      </header>
-      <main className="privacy-main">
-        <p className="kicker">Privacy policy</p>
-        <h1>Your information, plainly explained.</h1>
-        <p className="privacy-lede">Updated 3 December 2026</p>
-        <div className="privacy-content">
-          <section>
-            <h2>What we collect</h2>
-            <p>
-              When you join the waitlist, we collect your name, email address, mobile
-              number, and optional Instagram handle. Our signup form also uses Cloudflare
-              Turnstile to help prevent spam and abuse.
-            </p>
-          </section>
-          <section>
-            <h2>How we use it</h2>
-            <p>
-              We use these details to manage the waitlist, contact you about Kouponly
-              launch updates, and protect the form from fraudulent signups. We do not sell
-              your personal information.
-            </p>
-          </section>
-          <section>
-            <h2>Who can access it</h2>
-            <p>
-              Kouponly’s authorised team can access waitlist records when needed to run
-              the launch. We use Cloudflare to host this site, verify signups, and store
-              the waitlist. We share information only with service providers needed for
-              those purposes or when required by law.
-            </p>
-          </section>
-          <section>
-            <h2>Retention and your choices</h2>
-            <p>
-              We keep your waitlist details while they are needed for the launch and its
-              follow-up communications. You can ask to access, correct, or delete your
-              details, or stop receiving updates, by emailing{' '}
-              <a href="mailto:info@kouponly.in">info@kouponly.in</a>.
-            </p>
-          </section>
-          <section>
-            <h2>Kouponly mobile app</h2>
-            <p>
-              Kouponly Private Limited processes account details such as your name, email,
-              phone number, date of birth, city, and profile photo, where provided. We
-              also process saved vendors and offers, referrals, redemptions, and support
-              messages. Student verification uses the school email, any student ID image
-              you choose to submit, and the review outcome. Only authorized reviewers can
-              see submitted ID images. Approved images are scheduled for deletion seven
-              days after approval. If you cancel a request, contact us to request image
-              removal.
-            </p>
-            <p>
-              With your permission, the app uses foreground location on your device to
-              calculate nearby results. This feature does not send those coordinates to
-              Kouponly servers. For notifications, we store your device’s push token,
-              platform, and account association. When analytics are enabled, PostHog
-              receives screen names, events such as search submissions and redemptions,
-              basic app or device information, and an account identifier when you sign in.
-              We do not send the text of your search in those events or record session
-              replays.
-            </p>
-            <p>
-              We use these details to run and secure accounts, verify student eligibility,
-              support redemptions and referrals, deliver notifications, and improve the
-              app. Our service providers include Supabase for app data, Resend for email,
-              PostHog for analytics, and Expo, Apple, and Google for notifications.
-              Vendors receive the redemption details they need to honor an offer. Kouponly
-              accounts are for people aged 18 or older.
-            </p>
-          </section>
-          <section>
-            <h2>Delete your app account or data</h2>
-            <p>
-              Open Profile Details in the app or{' '}
-              <a href="/delete-account">request deletion online</a>. We retain information
-              only as needed for the purposes described here, including security, dispute
-              resolution, and legal requirements. Some records and backups may remain for
-              those reasons or until their normal deletion cycle.
-            </p>
-          </section>
-          <section>
-            <h2>Links to other platforms</h2>
-            <p>
-              Our site links to Instagram and LinkedIn. Those platforms handle information
-              under their own privacy policies once you leave Kouponly.
-            </p>
-          </section>
-          <section>
-            <h2>Contact</h2>
-            <p>
-              For privacy questions, contact{' '}
-              <a href="mailto:info@kouponly.in">info@kouponly.in</a>. We may update this
-              policy as the product evolves, and will post the current version here.
-            </p>
-          </section>
-        </div>
-      </main>
-      <footer className="privacy-footer">
-        <span>© 2026 Kouponly</span>
-        <a href="/waitlist">Join the waitlist</a>
-      </footer>
-    </div>
+    <PublicPage path="/privacy">
+      <div className="privacy-page">
+        <main className="privacy-main">
+          <p className="kicker">Privacy policy</p>
+          <h1>Your information, plainly explained.</h1>
+          <p className="privacy-lede">Updated 3 December 2026</p>
+          <div className="privacy-content">
+            <section>
+              <h2>What we collect</h2>
+              <p>
+                When you join the waitlist, we collect your name, email address, mobile
+                number, and optional Instagram handle. Our signup form also uses
+                Cloudflare Turnstile to help prevent spam and abuse.
+              </p>
+            </section>
+            <section>
+              <h2>Website enquiries and analytics</h2>
+              <p>
+                When you submit an enquiry or vendor application, we process the details
+                you provide to respond to your request by email. We use a transactional
+                email provider and Cloudflare Turnstile to deliver messages and prevent
+                abuse. We also count anonymous conversion events such as app download link
+                clicks, social link clicks and successful form submissions; these counters
+                do not contain your name, email address or tracking cookies.
+              </p>
+              <h2>How we use it</h2>
+              <p>
+                We use these details to manage the waitlist, contact you about Kouponly
+                launch updates, and protect the form from fraudulent signups. We do not
+                sell your personal information.
+              </p>
+            </section>
+            <section>
+              <h2>Who can access it</h2>
+              <p>
+                Kouponly’s authorised team can access waitlist records when needed to run
+                the launch. We use Cloudflare to host this site, verify signups, and store
+                the waitlist. We share information only with service providers needed for
+                those purposes or when required by law.
+              </p>
+            </section>
+            <section>
+              <h2>Retention and your choices</h2>
+              <p>
+                We keep your waitlist details while they are needed for the launch and its
+                follow-up communications. You can ask to access, correct, or delete your
+                details, or stop receiving updates, by emailing{' '}
+                <a href="mailto:info@kouponly.in">info@kouponly.in</a>.
+              </p>
+            </section>
+            <section>
+              <h2>Kouponly mobile app</h2>
+              <p>
+                Kouponly Private Limited processes account details such as your name,
+                email, phone number, date of birth, city, and profile photo, where
+                provided. We also process saved vendors and offers, referrals,
+                redemptions, and support messages. Student verification uses the school
+                email, any student ID image you choose to submit, and the review outcome.
+                Only authorized reviewers can see submitted ID images. Approved images are
+                scheduled for deletion seven days after approval. If you cancel a request,
+                contact us to request image removal.
+              </p>
+              <p>
+                With your permission, the app uses foreground location on your device to
+                calculate nearby results. This feature does not send those coordinates to
+                Kouponly servers. For notifications, we store your device’s push token,
+                platform, and account association. When analytics are enabled, PostHog
+                receives screen names, events such as search submissions and redemptions,
+                basic app or device information, and an account identifier when you sign
+                in. We do not send the text of your search in those events or record
+                session replays.
+              </p>
+              <p>
+                We use these details to run and secure accounts, verify student
+                eligibility, support redemptions and referrals, deliver notifications, and
+                improve the app. Our service providers include Supabase for app data,
+                Resend for email, PostHog for analytics, and Expo, Apple, and Google for
+                notifications. Vendors receive the redemption details they need to honor
+                an offer. Kouponly accounts are for people aged 18 or older.
+              </p>
+            </section>
+            <section>
+              <h2>Delete your app account or data</h2>
+              <p>
+                Open Profile Details in the app or{' '}
+                <a href="/delete-account">request deletion online</a>. We retain
+                information only as needed for the purposes described here, including
+                security, dispute resolution, and legal requirements. Some records and
+                backups may remain for those reasons or until their normal deletion cycle.
+              </p>
+            </section>
+            <section>
+              <h2>Links to other platforms</h2>
+              <p>
+                Our site links to Instagram and LinkedIn. Those platforms handle
+                information under their own privacy policies once you leave Kouponly.
+              </p>
+            </section>
+            <section>
+              <h2>Contact</h2>
+              <p>
+                For privacy questions, contact{' '}
+                <a href="mailto:info@kouponly.in">info@kouponly.in</a>. We may update this
+                policy as the product evolves, and will post the current version here.
+              </p>
+            </section>
+          </div>
+        </main>
+      </div>
+    </PublicPage>
   )
 }
 
 function TermsPage() {
   return (
-    <div className="privacy-page">
-      <header className="privacy-header">
-        <a className="site-logo" href="/" aria-label="Kouponly home">
-          <Brand />
-        </a>
-        <a className="waitlist-header__back" href="/">
-          Back to Kouponly
-        </a>
-      </header>
-      <main className="privacy-main">
-        <p className="kicker">Terms and Conditions</p>
-        <h1>Simple terms for using Kouponly.</h1>
-        <p className="privacy-lede">Effective 15 August 2026</p>
-        <div className="privacy-content">
-          <section>
-            <h2>Using Kouponly</h2>
-            <p>
-              Kouponly helps students discover relevant offers, experiences, and
-              opportunities. By using this site, you agree to use it lawfully and not to
-              misuse, disrupt, or attempt to gain unauthorised access to any part of it.
-            </p>
-          </section>
-          <section>
-            <h2>Waitlist information</h2>
-            <p>
-              Joining the waitlist does not guarantee access, membership, or availability
-              of any offer. Launch timing, eligibility, and availability may change as
-              Kouponly develops.
-            </p>
-          </section>
-          <section>
-            <h2>Offers and third-party services</h2>
-            <p>
-              Offers, events, and services may be provided by third parties. Their terms,
-              availability, and fulfilment are their responsibility. Links to external
-              platforms are provided for convenience and are governed by those platforms’
-              own terms.
-            </p>
-          </section>
-          <section>
-            <h2>Changes and contact</h2>
-            <p>
-              We may update these terms as the product evolves. For questions about these
-              terms, contact <a href="mailto:info@kouponly.in">info@kouponly.in</a>.
-            </p>
-          </section>
-        </div>
-      </main>
-      <footer className="privacy-footer">
-        <span>© 2026 Kouponly</span>
-        <a href="/waitlist">Join the waitlist</a>
-      </footer>
-    </div>
+    <PublicPage path="/terms">
+      <div className="privacy-page">
+        <main className="privacy-main">
+          <p className="kicker">Terms and Conditions</p>
+          <h1>Simple terms for using Kouponly.</h1>
+          <p className="privacy-lede">Effective 15 August 2026</p>
+          <div className="privacy-content">
+            <section>
+              <h2>Using Kouponly</h2>
+              <p>
+                Kouponly helps students discover relevant offers, experiences, and
+                opportunities. By using this site, you agree to use it lawfully and not to
+                misuse, disrupt, or attempt to gain unauthorised access to any part of it.
+              </p>
+            </section>
+            <section>
+              <h2>Waitlist information</h2>
+              <p>
+                Joining the waitlist does not guarantee access, membership, or
+                availability of any offer. Launch timing, eligibility, and availability
+                may change as Kouponly develops.
+              </p>
+            </section>
+            <section>
+              <h2>Offers and third-party services</h2>
+              <p>
+                Offers, events, and services may be provided by third parties. Their
+                terms, availability, and fulfilment are their responsibility. Links to
+                external platforms are provided for convenience and are governed by those
+                platforms’ own terms.
+              </p>
+            </section>
+            <section>
+              <h2>Changes and contact</h2>
+              <p>
+                We may update these terms as the product evolves. For questions about
+                these terms, contact{' '}
+                <a href="mailto:info@kouponly.in">info@kouponly.in</a>.
+              </p>
+            </section>
+          </div>
+        </main>
+      </div>
+    </PublicPage>
   )
 }
 
 function SupportPage() {
   return (
-    <div className="privacy-page">
-      <header className="privacy-header">
-        <a className="site-logo" href="/" aria-label="Kouponly home">
-          <Brand />
-        </a>
-        <a className="waitlist-header__back" href="/waitlist">
-          Join the waitlist
-        </a>
-      </header>
-      <main className="privacy-main">
-        <p className="kicker">Support</p>
-        <h1>We’re here to help.</h1>
-        <p className="privacy-lede">
-          Questions about Kouponly or the waitlist? Send us an email and our team will get
-          back to you.
-        </p>
-        <div className="privacy-content">
-          <section>
-            <h2>Contact our team</h2>
-            <p>
-              Email <a href="mailto:info@kouponly.in">info@kouponly.in</a> and include any
-              details that will help us understand your question.
-            </p>
-          </section>
-        </div>
-      </main>
-      <footer className="privacy-footer">
-        <span>© 2026 Kouponly</span>
-        <a href="/privacy">Privacy policy</a>
-      </footer>
-    </div>
+    <PublicPage path="/support">
+      <div className="privacy-page">
+        <main className="privacy-main">
+          <p className="kicker">Support</p>
+          <h1>We’re here to help.</h1>
+          <p className="privacy-lede">
+            Questions about the Kouponly app? Send us an email and our team will get back
+            to you.
+          </p>
+          <div className="privacy-content">
+            <section>
+              <h2>Contact our team</h2>
+              <p>
+                Email <a href="mailto:info@kouponly.in">info@kouponly.in</a> and include
+                any details that will help us understand your question.
+              </p>
+            </section>
+          </div>
+        </main>
+      </div>
+    </PublicPage>
   )
 }
 
 function DeleteAccountPage() {
   return (
-    <div className="privacy-page">
-      <header className="privacy-header">
-        <a className="site-logo" href="/" aria-label="Kouponly home">
-          <Brand />
-        </a>
-        <a className="waitlist-header__back" href="/privacy">
-          Privacy policy
-        </a>
-      </header>
-      <main className="privacy-main">
-        <p className="kicker">Account and data deletion</p>
-        <h1>Request deletion of your Kouponly account.</h1>
-        <div className="privacy-content">
-          <section>
-            <h2>How to request deletion</h2>
-            <p>
-              Email us from the address associated with your Kouponly account. Include
-              “Delete my Kouponly account” in the subject. We may contact you to verify
-              that you own the account before processing the request.
-            </p>
-            <p>
-              <a href="mailto:info@kouponly.in?subject=Delete%20my%20Kouponly%20account">
-                Request account deletion at info@kouponly.in
-              </a>
-            </p>
-            <p>
-              You can also delete your account from Profile Details in the Kouponly app.
-            </p>
-          </section>
-          <section>
-            <h2>What is deleted and what may be retained</h2>
-            <p>
-              After verifying your request, we remove your Kouponly account, profile, and
-              account-owned avatar files. You can also use the email link above to request
-              deletion of specific data, such as an uploaded student ID image. We may
-              retain redemption, referral, or security records where needed for legal
-              obligations, fraud prevention, or dispute resolution. Backups may remain
-              until their normal deletion cycle. Data stored locally on your device may
-              remain until you clear the app’s storage or uninstall it. See our{' '}
-              <a href="/privacy">Privacy Policy</a> for more details.
-            </p>
-          </section>
-        </div>
-      </main>
-      <footer className="privacy-footer">
-        <span>© 2026 Kouponly</span>
-        <a href="/">Kouponly home</a>
-      </footer>
-    </div>
+    <PublicPage path="/delete-account">
+      <div className="privacy-page">
+        <main className="privacy-main">
+          <p className="kicker">Account and data deletion</p>
+          <h1>Request deletion of your Kouponly account.</h1>
+          <div className="privacy-content">
+            <section>
+              <h2>How to request deletion</h2>
+              <p>
+                Email us from the address associated with your Kouponly account. Include
+                “Delete my Kouponly account” in the subject. We may contact you to verify
+                that you own the account before processing the request.
+              </p>
+              <p>
+                <a href="mailto:info@kouponly.in?subject=Delete%20my%20Kouponly%20account">
+                  Request account deletion at info@kouponly.in
+                </a>
+              </p>
+              <p>
+                You can also delete your account from Profile Details in the Kouponly app.
+              </p>
+            </section>
+            <section>
+              <h2>What is deleted and what may be retained</h2>
+              <p>
+                After verifying your request, we remove your Kouponly account, profile,
+                and account-owned avatar files. You can also use the email link above to
+                request deletion of specific data, such as an uploaded student ID image.
+                We may retain redemption, referral, or security records where needed for
+                legal obligations, fraud prevention, or dispute resolution. Backups may
+                remain until their normal deletion cycle. Data stored locally on your
+                device may remain until you clear the app’s storage or uninstall it. See
+                our <a href="/privacy">Privacy Policy</a> for more details.
+              </p>
+            </section>
+          </div>
+        </main>
+      </div>
+    </PublicPage>
   )
 }
 
@@ -1274,10 +1253,10 @@ function FoundersPage() {
       </a>
       <header className="redesign-header">
         <a className="redesign-header__logo" href="/" aria-label="Kouponly home">
-          <Brand dark />
+          <Brand />
         </a>
-        <a className="redesign-header__cta" href="/waitlist">
-          Join the waitlist
+        <a className="redesign-header__cta" href="/download">
+          Get the app
         </a>
       </header>
 
@@ -1289,7 +1268,9 @@ function FoundersPage() {
         >
           <div className="redesign-founders__inner">
             <p className="redesign-section__label">Meet the founders</p>
-            <h2 id="founders-title">The people behind Kouponly.</h2>
+            <h1 id="founders-title" className="founders-page-title">
+              The people behind Kouponly.
+            </h1>
             <div className="redesign-founders__grid">
               {founders.map((founder) => (
                 <article key={founder.id} className="redesign-founder-card">
@@ -1326,10 +1307,10 @@ function FoundersPage() {
 
       <footer className="redesign-footer">
         <a href="/" aria-label="Kouponly home">
-          <Brand dark />
+          <Brand />
         </a>
-        <a className="redesign-footer__cta" href="/waitlist">
-          Join the waitlist
+        <a className="redesign-footer__cta" href="/download">
+          Get the app
         </a>
       </footer>
     </div>
@@ -1343,6 +1324,18 @@ function AdminPage() {
   const [entries, setEntries] = useState<WaitlistEntry[]>([])
   const [total, setTotal] = useState<number | null>(null)
   const [loadingEntries, setLoadingEntries] = useState(false)
+  const [metrics, setMetrics] = useState<{ event: string; count: number }[] | null>(null)
+  async function loadMetrics() {
+    try {
+      const response = await fetch('/api/admin/conversions')
+      if (response.ok) {
+        const data = await response.json()
+        setMetrics(data.metrics)
+      }
+    } catch {
+      /* No analytics available locally. */
+    }
+  }
 
   const loadEntries = async (offset = 0) => {
     setLoadingEntries(true)
@@ -1403,6 +1396,7 @@ function AdminPage() {
       setStatus('idle')
       form.reset()
       void loadEntries()
+      void loadMetrics()
     } catch {
       setStatus('error')
       setMessage('Unable to sign in. Check your connection and try again.')
@@ -1414,6 +1408,7 @@ function AdminPage() {
     setAuthenticated(false)
     setEntries([])
     setTotal(null)
+    setMetrics(null)
     setMessage('')
   }
 
@@ -1421,7 +1416,7 @@ function AdminPage() {
     <div className="admin-page">
       <header className="admin-header">
         <a className="site-logo" href="/" aria-label="Kouponly home">
-          <Brand />
+          <Brand onDark />
         </a>
         {authenticated ? (
           <button className="admin-logout" type="button" onClick={handleLogout}>
@@ -1485,6 +1480,27 @@ function AdminPage() {
                 {message}
               </p>
             ) : null}
+            <section className="admin-metrics">
+              <h2>Website conversions · Last 30 days</h2>
+              <p>
+                Clicks measure intent, not completed installs or social follows.
+                Submissions count only successful email deliveries.
+              </p>
+              {metrics === null ? (
+                <p>Conversion data unavailable.</p>
+              ) : metrics.length === 0 ? (
+                <p>No conversion events yet.</p>
+              ) : (
+                <dl>
+                  {metrics.map((m) => (
+                    <div key={m.event}>
+                      <dt>{m.event.replaceAll('_', ' ')}</dt>
+                      <dd>{m.count.toLocaleString()}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </section>
             <div className="admin-table-wrap">
               <table>
                 <thead>
@@ -1643,63 +1659,71 @@ function useSectionNavigation() {
   return activeSection
 }
 
-export default function App() {
-  if (
-    window.location.pathname === '/investors' ||
-    window.location.pathname === '/investors/'
-  ) {
+export default function App({
+  pathname = typeof window === 'undefined' ? '/' : window.location.pathname,
+}: { pathname?: string } = {}) {
+  useEffect(() => {
+    const page = canonicalPage(pathname)
+    const metadata = lifestyleMetadata[page]
+    const url = `https://kouponly.in${page}`
+    document.title = metadata.title
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url)
+    const tags = {
+      'meta[name="description"]': metadata.description,
+      'meta[property="og:title"]': metadata.title,
+      'meta[property="og:description"]': metadata.description,
+      'meta[property="og:url"]': url,
+      'meta[name="twitter:title"]': metadata.title,
+      'meta[name="twitter:description"]': metadata.description,
+      'meta[name="robots"]': noIndexPaths.includes(page)
+        ? 'noindex, follow'
+        : 'index, follow',
+    }
+    Object.entries(tags).forEach(([selector, content]) => {
+      document.querySelector(selector)?.setAttribute('content', content)
+    })
+  }, [pathname])
+  if (pathname === '/investors' || pathname === '/investors/') {
     return <InvestorsPage />
   }
 
-  const path = window.location.pathname.replace(/\/$/, '')
+  const path = pathname.replace(/\/$/, '')
+  if (path === '/students') return <StudentsPage />
   if (path === '/brands' || path === '/for-businesses') return <BusinessPage />
-  if (path === '/community') return <CommunityPage />
-  if (path === '/events' || path === '/workshops')
-    return <OpportunitiesPage kind={path === '/events' ? 'events' : 'workshops'} />
-  if (path === '/ugc-marketing') return <UgcPage />
+  if (path === '/community' || path === '/blog') return <CommunityPage />
+  if (path === '/careers') return <CareersPage />
+  if (path === '/events') return <CommunityPage />
+  if (path === '/workshops') return <StudentsPage />
+  if (path === '/ugc-marketing') return <BusinessPage />
+  if (path === '/contact') return <ContactPage />
 
-  if (
-    window.location.pathname === '/founders' ||
-    window.location.pathname === '/founders/'
-  ) {
-    return <FoundersPage />
+  if (pathname === '/founders' || pathname === '/founders/') {
+    return <AboutPage />
   }
 
-  if (window.location.pathname === '/admin' || window.location.pathname === '/admin/') {
+  if (pathname === '/admin' || pathname === '/admin/') {
     return <AdminPage />
   }
 
-  if (
-    window.location.pathname === '/waitlist' ||
-    window.location.pathname === '/waitlist/'
-  ) {
+  if (pathname === '/waitlist' || pathname === '/waitlist/') {
     return <WaitlistPage />
   }
 
-  if (
-    window.location.pathname === '/privacy' ||
-    window.location.pathname === '/privacy/'
-  ) {
+  if (pathname === '/privacy' || pathname === '/privacy/') {
     return <PrivacyPage />
   }
 
-  if (window.location.pathname === '/terms' || window.location.pathname === '/terms/') {
+  if (pathname === '/terms' || pathname === '/terms/') {
     return <TermsPage />
   }
 
-  if (
-    window.location.pathname === '/support' ||
-    window.location.pathname === '/support/'
-  ) {
+  if (pathname === '/support' || pathname === '/support/') {
     return <SupportPage />
   }
 
-  if (
-    window.location.pathname === '/delete-account' ||
-    window.location.pathname === '/delete-account/'
-  ) {
+  if (pathname === '/delete-account' || pathname === '/delete-account/') {
     return <DeleteAccountPage />
   }
 
-  return <StudentHome />
+  return path === '' ? <StudentHome /> : <NotFound />
 }

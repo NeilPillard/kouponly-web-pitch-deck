@@ -10,12 +10,12 @@
   --wine: #000;
   --wine-bright: #000;
   --ink: #000;
-  --lime: #c1ff72;
-  --lime-deep: #c1ff72;
+  --lime: #18b852;
+  --lime-deep: #18b852;
   --paper: #f4f4ef;
   --rose: #8f8f86;
   --line-light: rgba(255, 255, 255, 0.16);
-  --line-dark: rgba(29, 3, 6, 0.18);
+  --line-dark: rgba(0, 0, 0, 0.18);
   --page: min(100% - 64px, 1280px);
   --header-height: 64px;
 }
@@ -263,7 +263,7 @@ h3 {
 
 .investor-section--wine {
   color: #fff;
-  background: #120204;
+  background: #000;
 }
 
 .investor-section--ink {
@@ -506,7 +506,7 @@ h3 {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(189, 255, 82, 0.2) 0,
+    rgba(24, 184, 82, 0.2) 0,
     rgba(101, 11, 19, 0.16) 44%,
     transparent 70%
   );
@@ -547,7 +547,7 @@ h3 {
   flex-direction: column;
   justify-content: space-between;
   padding: 28px;
-  color: rgba(29, 3, 6, 0.72);
+  color: rgba(0, 0, 0, 0.72);
   background: var(--lime);
   border-radius: 28px;
   font-family: var(--font-sans);
@@ -636,7 +636,7 @@ h3 {
 .solution-section .lede {
   max-width: 760px;
   margin-top: 38px;
-  color: rgba(29, 3, 6, 0.72);
+  color: rgba(0, 0, 0, 0.72);
 }
 
 .solution-visuals {
@@ -656,7 +656,7 @@ h3 {
   margin: clamp(48px, 7vw, 84px) auto 0;
   height: auto;
   border-radius: 18px;
-  box-shadow: 0 24px 50px rgba(29, 3, 6, 0.2);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.2);
 }
 
 .proof-row {
@@ -677,7 +677,7 @@ h3 {
   background: #fff;
   box-shadow:
     0 0 0 3px #777,
-    18px 28px 45px rgba(29, 3, 6, 0.22);
+    18px 28px 45px rgba(0, 0, 0, 0.22);
 }
 
 .device picture {
@@ -787,7 +787,7 @@ h3 {
   overflow: hidden;
   border: 1px solid var(--line-light);
   border-radius: 30px;
-  background: rgba(29, 3, 6, 0.23);
+  background: rgba(0, 0, 0, 0.23);
 }
 
 .journey-grid .device {
@@ -971,7 +971,7 @@ h3 {
   inset: auto 18px 18px;
   padding: 20px 22px;
   color: #fff;
-  background: rgba(29, 3, 6, 0.84);
+  background: rgba(0, 0, 0, 0.84);
   border: 1px solid var(--line-light);
   border-radius: 18px;
   backdrop-filter: blur(12px);
@@ -1345,7 +1345,7 @@ h3 {
   gap: clamp(10px, 2vw, 24px);
   margin-top: 36px;
   padding-top: 20px;
-  border-bottom: 1px solid rgba(189, 255, 82, 0.5);
+  border-bottom: 1px solid rgba(24, 184, 82, 0.5);
 }
 
 .vertical-chart > div {
@@ -1541,8 +1541,8 @@ h3 {
   grid-template-rows: auto 1fr auto;
   color: #fff;
   background:
-    radial-gradient(circle at 14% 20%, rgba(189, 255, 82, 0.17), transparent 26rem),
-    radial-gradient(circle at 88% 76%, rgba(122, 17, 28, 0.9), transparent 34rem), #120204;
+    radial-gradient(circle at 14% 20%, rgba(24, 184, 82, 0.17), transparent 26rem),
+    radial-gradient(circle at 88% 76%, rgba(0, 0, 0, 0.9), transparent 34rem), #000;
 }
 
 .waitlist-header,
@@ -1881,7 +1881,7 @@ h3 {
   padding: clamp(28px, 4vw, 48px);
   color: var(--ink);
   background: var(--paper);
-  box-shadow: 20px 24px 0 rgba(189, 255, 82, 0.85);
+  box-shadow: 20px 24px 0 rgba(24, 184, 82, 0.85);
 }
 
 .waitlist-card::after {
@@ -1893,7 +1893,7 @@ h3 {
     to bottom,
     transparent 0,
     transparent 34px,
-    rgba(29, 3, 6, 0.035) 35px
+    rgba(0, 0, 0, 0.035) 35px
   );
   mix-blend-mode: multiply;
 }
@@ -1921,7 +1921,7 @@ h3 {
 
 .waitlist-card > p {
   margin-top: 16px;
-  color: rgba(29, 3, 6, 0.68);
+  color: rgba(0, 0, 0, 0.68);
   font-size: 1.05rem;
   line-height: 1.45;
 }
@@ -1948,7 +1948,7 @@ h3 {
   padding: 0 15px;
   color: var(--ink);
   background: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(29, 3, 6, 0.3);
+  border: 1px solid rgba(0, 0, 0, 0.3);
   border-radius: 0;
   font-family: inherit;
   font-size: 1rem;
@@ -1968,7 +1968,7 @@ h3 {
   width: 100%;
   min-height: 54px;
   padding: 0 38px 0 12px;
-  border: 1px solid rgba(29, 3, 6, 0.3);
+  border: 1px solid rgba(0, 0, 0, 0.3);
   border-radius: 0;
   background: rgba(255, 255, 255, 0.62);
   color: var(--ink);
@@ -2000,7 +2000,7 @@ h3 {
 }
 
 .waitlist-form small {
-  color: rgba(29, 3, 6, 0.62);
+  color: rgba(0, 0, 0, 0.62);
   text-transform: none;
 }
 
@@ -2034,7 +2034,7 @@ h3 {
 }
 
 .waitlist-form__verification-status {
-  color: rgba(29, 3, 6, 0.68);
+  color: rgba(0, 0, 0, 0.68);
 }
 
 .waitlist-form__verification-retry {
@@ -2064,7 +2064,7 @@ h3 {
 }
 
 .waitlist-form__notice {
-  color: rgba(29, 3, 6, 0.58);
+  color: rgba(0, 0, 0, 0.58);
 }
 
 .waitlist-form__notice a {
@@ -2074,7 +2074,7 @@ h3 {
 }
 
 .waitlist-form__instagram {
-  color: rgba(29, 3, 6, 0.7);
+  color: rgba(0, 0, 0, 0.7);
   font-size: 0.84rem;
   line-height: 1.65;
 }
@@ -2092,7 +2092,7 @@ h3 {
 
 .waitlist-form__message--success {
   color: #173308;
-  background: rgba(189, 255, 82, 0.5);
+  background: rgba(24, 184, 82, 0.5);
 }
 
 .waitlist-form__message--error {
@@ -2148,7 +2148,7 @@ h3 {
 .waitlist-terms__toggle:hover,
 .waitlist-terms__toggle:focus-visible {
   color: #fff;
-  border-color: rgba(189, 255, 82, 0.65);
+  border-color: rgba(24, 184, 82, 0.65);
   outline: none;
 }
 
@@ -2226,7 +2226,7 @@ h3 {
 .waitlist-confirmation > p:not(.kicker) {
   max-width: 36ch;
   margin: 0;
-  color: rgba(29, 3, 6, 0.72);
+  color: rgba(0, 0, 0, 0.72);
   font-size: 1.08rem;
   line-height: 1.55;
 }
@@ -2252,7 +2252,7 @@ h3 {
 .waitlist-confirmation__socials a:hover {
   padding-inline: 10px;
   color: var(--wine);
-  background: rgba(189, 255, 82, 0.48);
+  background: rgba(24, 184, 82, 0.48);
 }
 
 .waitlist-confirmation__home {
@@ -2267,7 +2267,7 @@ h3 {
 .privacy-page {
   min-height: 100svh;
   color: var(--ink);
-  background: var(--paper);
+  background: #fff;
 }
 
 .privacy-header,
@@ -2316,7 +2316,7 @@ h3 {
 
 .privacy-lede {
   margin-top: 30px;
-  color: rgba(29, 3, 6, 0.64);
+  color: rgba(0, 0, 0, 0.64);
   font: 500 0.72rem/1.4 var(--font-mono);
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -2345,7 +2345,7 @@ h3 {
 
 .privacy-content p {
   max-width: 56ch;
-  color: rgba(29, 3, 6, 0.78);
+  color: rgba(0, 0, 0, 0.78);
   font-size: 1.08rem;
   line-height: 1.6;
 }
@@ -2363,7 +2363,7 @@ h3 {
   justify-content: space-between;
   gap: 20px;
   border-top: 1px solid var(--line-dark);
-  color: rgba(29, 3, 6, 0.62);
+  color: rgba(0, 0, 0, 0.62);
   font: 500 0.68rem/1.2 var(--font-mono);
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -2791,7 +2791,7 @@ h3 {
 
   .waitlist-card {
     padding: 25px 20px;
-    box-shadow: 12px 14px 0 rgba(189, 255, 82, 0.85);
+    box-shadow: 12px 14px 0 rgba(24, 184, 82, 0.85);
   }
 
   .waitlist-form__phone-row {
@@ -2845,6 +2845,39 @@ h3 {
 
 .brand-logo-image {
   display: block;
-  width: 1.9em;
+  width: clamp(110px, 12vw, 130px);
   height: auto;
+}
+.admin-metrics {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid #777;
+  border-radius: 10px;
+}
+.admin-metrics h2 {
+  font-size: 1.25rem;
+  margin: 0 0 8px;
+}
+.admin-metrics p {
+  font-size: 0.9rem;
+  margin: 0 0 8px;
+}
+.admin-metrics dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.admin-metrics dl div {
+  padding: 12px;
+  border: 1px solid #777;
+  border-radius: 6px;
+}
+.admin-metrics dt {
+  text-transform: capitalize;
+  font-size: 0.82rem;
+}
+.admin-metrics dd {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0;
 }

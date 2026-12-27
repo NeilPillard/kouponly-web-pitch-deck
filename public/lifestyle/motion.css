@@ -166,7 +166,7 @@
   }
 
   .life .life-enquiry :is(input, select, textarea):focus {
-    border-color: var(--life-purple);
+    border-color: var(--life-contrast);
   }
 
   :is(.life-enquiry, .life-waitlist) :is(input, textarea, select):user-invalid {
@@ -456,7 +456,7 @@
 
   .life .life-discovery-card:hover {
     translate: 0 -4px;
-    border-color: var(--life-purple);
+    border-color: var(--life-contrast);
   }
 
   .life :is(.life-formats figure, .life-day-photo) img {
@@ -476,7 +476,7 @@
     z-index: -1;
     inset: 100% 0 auto;
     height: 100dvh;
-    background: rgb(25 26 22 / 17%);
+    background: rgb(0 0 0 / 17%);
     pointer-events: none;
     animation: kouponly-backdrop var(--motion-standard) var(--motion-out) both;
   }
@@ -571,7 +571,7 @@
     translate: 0 -50%;
     color: var(--life-paper);
     background: var(--life-ink);
-    border: 1px solid #838474;
+    border: 1px solid #777;
     border-radius: 100px;
     font: 650 0.75rem var(--life-body);
     cursor: pointer;
@@ -593,7 +593,7 @@
         gap: 6px;
         width: min(24%, 145px);
         padding: 7px;
-        border: 1px solid #cbc5da;
+        border: 1px solid #d5d5d5;
         border-radius: 12px;
         background: var(--life-paper);
         color: var(--life-ink);

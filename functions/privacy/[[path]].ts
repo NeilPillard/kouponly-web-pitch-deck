@@ -3,7 +3,7 @@ type Env = {
 }
 
 export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
-  const indexUrl = new URL('/', request.url)
+  const indexUrl = new URL('/privacy', request.url)
   const assetResponse = await env.ASSETS.fetch(new Request(indexUrl, request))
   const headers = new Headers(assetResponse.headers)
   headers.set('Cache-Control', 'no-store')
