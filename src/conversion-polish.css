@@ -275,3 +275,12 @@
     overflow-x: auto;
   }
 }
+
+/* Keyboard users can focus and scroll the partner list; motion stops on focus. */
+.kp.kp-home-shell .pb-home .pb-circle-marquee .pb-marquee:focus-visible {
+  outline: 2px solid #087a35;
+  outline-offset: -2px;
+}
+.kp.kp-home-shell .pb-home .pb-circle-marquee:focus-within .pb-marquee-track {
+  animation-play-state: paused;
+}

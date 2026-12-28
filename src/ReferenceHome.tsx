@@ -106,7 +106,7 @@ function Partners() {
       <div
         className={`pb-marquees pb-circle-marquee ${paused ? 'pb-marquees--paused' : ''}`}
       >
-        <div className="pb-marquee">
+        <div className="pb-marquee" role="region" aria-label="Partner logos" tabIndex={0}>
           <div className="pb-marquee-track">
             {[0, 1].map((copy) => (
               <div

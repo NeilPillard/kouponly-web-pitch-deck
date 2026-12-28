@@ -202,11 +202,21 @@ test('rectangle corners match the hero benefit across every public page', async 
             style.borderBottomRightRadius,
           ]
         })
-        expect(corners, route + ': ' + selector).toEqual(['22px', '22px', '22px', '22px'])
+        // The printed-photo mount uses the shared 22px outer radius. The
+        // inset image is intentionally 12px tighter to follow the mount.
+        const radius = selector === '.pb-polaroids img' ? '10px' : '22px'
+        expect(corners, route + ': ' + selector).toEqual(Array(4).fill(radius))
       }
     }
   }
   await page.goto('/')
+  const logos = page.getByRole('region', { name: 'Partner logos' })
+  await logos.focus()
+  await expect(logos).toBeFocused()
+  if (page.viewportSize()!.width <= 900) {
+    await logos.press('ArrowRight')
+    await expect.poll(() => logos.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+  }
   await expect(page.locator('.pb-partner').first()).toHaveCSS('border-radius', '50%')
   await expect(page.locator('.pb-header-actions .pb-nav-app')).toHaveCSS(
     'border-radius',
