@@ -515,7 +515,7 @@
   color: #333;
 }
 .kp .kp-footer a:hover {
-  color: #18b852;
+  color: var(--kp-readable-green, #087a35);
 }
 .kp .kp-footer .kp-footer-links strong {
   color: #171717;
@@ -803,7 +803,7 @@
 }
 .kp .kp-form-success {
   background: #f5f5f7;
-  color: #18b852 !important;
+  color: var(--kp-readable-green, #087a35) !important;
 }
 .kp .kp-form-error {
   background: #fff5f3;
@@ -855,7 +855,7 @@
     600 14px/1.4 Poppins,
     sans-serif;
   letter-spacing: 0;
-  color: #18b852;
+  color: var(--kp-readable-green, #087a35);
   margin: 0 0 12px;
 }
 .kp .pb-home .pb-community-copy > .pb-inline-link {
@@ -1216,7 +1216,7 @@
   min-height: 44px;
 }
 .kp .pb-community-secondary a:hover {
-  color: #18b852;
+  color: var(--kp-readable-green, #087a35);
 }
 
 /* Shared public footer: identical spacing, hierarchy and reveal behavior on
@@ -1571,7 +1571,7 @@
   margin: 0;
 }
 .kp.kp-home-shell .pb-home .pb-hero--editorial .pb-hero-line:nth-child(2) {
-  color: #18b852;
+  color: var(--kp-readable-green, #087a35);
 }
 .kp.kp-home-shell .pb-home .pb-hero--editorial > .pb-intro {
   max-width: 590px;
@@ -1632,7 +1632,7 @@
 /* Brand typography and consistent rhythm across the public pages. */
 .kp {
   --kp-green: #18b852;
-  --kp-text-accent: #18b852;
+  --kp-text-accent: #087a35;
   --kp-space: clamp(16px, 2vw, 24px);
   --kp-section-space: clamp(44px, 5.4vw, 80px);
 }

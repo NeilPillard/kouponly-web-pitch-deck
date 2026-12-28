@@ -19,7 +19,7 @@
   color: var(--pb-ink);
 }
 .kp h1 span {
-  color: var(--pb-accent);
+  color: var(--kp-readable-green, #087a35);
 }
 .kp .kp-btn {
   border-radius: var(--kp-rect-radius);
@@ -183,7 +183,7 @@
   margin: 0 auto 24px;
 }
 .pb-home .pb-heading span {
-  color: var(--pb-accent);
+  color: var(--kp-readable-green, #087a35);
 }
 .pb-section {
   padding: 90px 0;
@@ -541,7 +541,7 @@
   font:
     700 clamp(45px, 5.3vw, 95px)/0.82 'Passion One',
     sans-serif;
-  color: var(--pb-accent);
+  color: var(--kp-readable-green, #087a35);
   text-transform: uppercase;
   margin: 0 0 15px;
 }

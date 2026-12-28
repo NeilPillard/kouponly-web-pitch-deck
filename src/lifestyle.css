@@ -3,6 +3,8 @@
   /* The homepage Exclusive student discounts card defines the rectangle geometry. */
   --kp-rect-radius: 22px;
   --kp-green: #18b852;
+  /* Keep the brand green for artwork; use a darker tint for legible text. */
+  --kp-readable-green: #087a35;
   --kp-dark: #111811;
   --kp-muted: #49534d;
   --kp-border: #d9dfda;
@@ -46,7 +48,7 @@
   max-width: 64ch;
 }
 .kp h1 span {
-  color: #18b852;
+  color: var(--kp-readable-green, #087a35);
 }
 .kp :focus-visible {
   outline: 3px solid #087a35;
@@ -104,7 +106,7 @@
 }
 .kp-nav a:hover,
 .kp-nav a[aria-current='page'] {
-  color: #18b852;
+  color: var(--kp-readable-green, #087a35);
   text-decoration: underline;
   text-underline-offset: 6px;
 }
@@ -158,7 +160,7 @@
 }
 .kp .kp-btn--text {
   padding: 5px 0;
-  color: #18b852;
+  color: var(--kp-readable-green, #087a35);
   background: none;
   min-height: 44px;
   justify-content: flex-start;
@@ -182,7 +184,7 @@
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #18b852 !important;
+  color: var(--kp-readable-green, #087a35) !important;
   margin-bottom: 16px !important;
 }
 .kp .kp-lead {
@@ -382,7 +384,7 @@
   font:
     750 2.2rem 'Archivo Variable',
     sans-serif;
-  color: #18b852;
+  color: var(--kp-readable-green, #087a35);
   display: block;
   margin-bottom: 12px;
 }
@@ -532,7 +534,7 @@
 }
 .kp-form-layout a:not(.kp-btn),
 .kp-form a:not(.kp-btn) {
-  color: #18b852;
+  color: var(--kp-readable-green, #087a35);
   text-decoration: underline;
 }
 .kp-form-layout .kp-social-links {
@@ -1013,7 +1015,7 @@
 .kp-store-links a {
   font-size: 0.9rem;
   font-weight: 650;
-  color: #18b852;
+  color: var(--kp-readable-green, #087a35);
   min-height: 30px;
   display: flex;
   align-items: center;
@@ -1071,7 +1073,7 @@
   font-size: 1.5rem;
 }
 .kp .privacy-content a {
-  color: #18b852;
+  color: var(--kp-readable-green, #087a35);
   text-decoration: underline;
   overflow-wrap: anywhere;
 }

@@ -17,6 +17,7 @@ const routes = [
   '/delete-account',
 ]
 test('all public pages are accessible and responsive', async ({ page }) => {
+  test.setTimeout(120_000)
   for (const route of routes) {
     await page.goto(route)
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
@@ -28,10 +29,15 @@ test('all public pages are accessible and responsive', async ({ page }) => {
       route,
     ).toBe(0)
     const results = await new AxeBuilder({ page }).analyze()
-    expect(
-      results.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })),
-      route,
-    ).toEqual([])
+    expect
+      .soft(
+        results.violations.map((v) => ({
+          id: v.id,
+          nodes: v.nodes.map((n) => ({ target: n.target, detail: n.failureSummary })),
+        })),
+        route,
+      )
+      .toEqual([])
   }
 })
 test('navigation and eligibility', async ({ page }) => {

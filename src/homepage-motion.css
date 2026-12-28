@@ -250,7 +250,7 @@
     font-size: clamp(44px, 4.2vw, 70px);
     line-height: 0.9;
     letter-spacing: -0.025em;
-    color: var(--home-accent);
+    color: var(--kp-readable-green, #087a35);
     margin: 0 0 14px;
   }
   .kp.kp-home-shell .pb-home .pb-step-card h3 {

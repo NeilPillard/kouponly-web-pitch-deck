@@ -49,7 +49,7 @@
 }
 .kp .kp-event-info .kp-event-date {
   font-size: 14px;
-  color: #18b852;
+  color: var(--kp-readable-green, #087a35);
   font-weight: 600;
   margin: 0 0 12px;
 }
