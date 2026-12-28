@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { canonicalPage, lifestyleMetadata, noIndexPaths } from './lifestyle-metadata'
+import {
+  canonicalPage,
+  lifestyleMetadata,
+  noIndexPaths,
+  socialMetadata,
+} from './lifestyle-metadata'
 import {
   BusinessPage,
   CommunityPage,
@@ -10,7 +15,9 @@ import {
   ContactPage,
   NotFound,
   PublicPage,
+  PublicInvestorPage,
 } from './Lifestyle'
+import { EventsPage } from './EventsPage'
 import {
   founders,
   marketStats,
@@ -1014,8 +1021,23 @@ function PrivacyPage() {
                 email provider and Cloudflare Turnstile to deliver messages and prevent
                 abuse. We also count anonymous conversion events such as app download link
                 clicks, social link clicks and successful form submissions; these counters
-                do not contain your name, email address or tracking cookies.
+                may include the public page where the action happened, but do not contain
+                your name, email address or tracking cookies.
               </p>
+            </section>
+            <section>
+              <h2>Event registrations</h2>
+              <p>
+                When you RSVP for a Kouponly event, we collect your full name, email
+                address, phone number and college or university. We use these details to
+                confirm your registration by email and manage event attendance and
+                check-in. Authorised team members can access the registration roster. We
+                keep registration data while needed to administer the event and handle
+                related enquiries. You can request deletion or correction by contacting
+                info@kouponly.in.
+              </p>
+            </section>
+            <section>
               <h2>How we use it</h2>
               <p>
                 We use these details to manage the waitlist, contact you about Kouponly
@@ -1473,6 +1495,9 @@ function AdminPage() {
                 <a className="admin-export" href="/api/admin/export">
                   Export CSV <span aria-hidden="true">↓</span>
                 </a>
+                <a className="admin-export" href="/api/admin/event-rsvps">
+                  Export event RSVPs
+                </a>
               </div>
             </div>
             {message ? (
@@ -1492,13 +1517,35 @@ function AdminPage() {
                 <p>No conversion events yet.</p>
               ) : (
                 <dl>
-                  {metrics.map((m) => (
-                    <div key={m.event}>
-                      <dt>{m.event.replaceAll('_', ' ')}</dt>
-                      <dd>{m.count.toLocaleString()}</dd>
-                    </div>
-                  ))}
+                  {metrics
+                    .filter((m) => !m.event.includes('@'))
+                    .map((m) => (
+                      <div key={m.event}>
+                        <dt>{m.event.replaceAll('_', ' ')}</dt>
+                        <dd>{m.count.toLocaleString()}</dd>
+                      </div>
+                    ))}
                 </dl>
+              )}
+              {metrics?.some((m) => m.event.includes('@')) && (
+                <details>
+                  <summary>Breakdown by page</summary>
+                  <dl>
+                    {metrics
+                      .filter((m) => m.event.includes('@'))
+                      .map((m) => {
+                        const [event, page] = m.event.split('@')
+                        return (
+                          <div key={m.event}>
+                            <dt>
+                              {event.replaceAll('_', ' ')} · {page}
+                            </dt>
+                            <dd>{m.count.toLocaleString()}</dd>
+                          </div>
+                        )
+                      })}
+                  </dl>
+                </details>
               )}
             </section>
             <div className="admin-table-wrap">
@@ -1665,6 +1712,7 @@ export default function App({
   useEffect(() => {
     const page = canonicalPage(pathname)
     const metadata = lifestyleMetadata[page]
+    const social = socialMetadata(page)
     const url = `https://kouponly.in${page}`
     document.title = metadata.title
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', url)
@@ -1673,6 +1721,11 @@ export default function App({
       'meta[property="og:title"]': metadata.title,
       'meta[property="og:description"]': metadata.description,
       'meta[property="og:url"]': url,
+      'meta[property="og:image"]': social.url,
+      'meta[property="og:image:width"]': String(social.width),
+      'meta[property="og:image:height"]': String(social.height),
+      'meta[property="og:image:alt"]': social.alt,
+      'meta[name="twitter:image"]': social.url,
       'meta[name="twitter:title"]': metadata.title,
       'meta[name="twitter:description"]': metadata.description,
       'meta[name="robots"]': noIndexPaths.includes(page)
@@ -1688,11 +1741,12 @@ export default function App({
   }
 
   const path = pathname.replace(/\/$/, '')
+  if (path === '/investment') return <PublicInvestorPage />
   if (path === '/students') return <StudentsPage />
   if (path === '/brands' || path === '/for-businesses') return <BusinessPage />
   if (path === '/community' || path === '/blog') return <CommunityPage />
   if (path === '/careers') return <CareersPage />
-  if (path === '/events') return <CommunityPage />
+  if (path === '/events') return <EventsPage />
   if (path === '/workshops') return <StudentsPage />
   if (path === '/ugc-marketing') return <BusinessPage />
   if (path === '/contact') return <ContactPage />

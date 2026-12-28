@@ -67,17 +67,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     typeof payload.email !== 'string' ||
     typeof payload.phone !== 'string'
   ) {
-    return response(
-      { message: 'Enter your name, email, and mobile number.' },
-      400,
-    )
+    return response({ message: 'Enter your name, email, and mobile number.' }, 400)
   }
 
   const validated = validateWaitlistInput({
     name: payload.name,
     email: payload.email,
     phone: payload.phone,
-    instagramHandle: typeof payload.instagramHandle === 'string' ? payload.instagramHandle : '',
+    instagramHandle:
+      typeof payload.instagramHandle === 'string' ? payload.instagramHandle : '',
   })
 
   if (!validated.ok) return response({ message: validated.message }, 400)

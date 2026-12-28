@@ -2,7 +2,7 @@
 .kp {
   --pb-bg: #f7f9f5;
   --pb-ink: #123d27;
-  --pb-accent: #13883d;
+  --pb-accent: #18b852;
   --pb-bright: #18b852;
   --kp-dark: var(--pb-ink);
   --kp-muted: #365445;
@@ -22,7 +22,7 @@
   color: var(--pb-accent);
 }
 .kp .kp-btn {
-  border-radius: 8px;
+  border-radius: var(--kp-rect-radius);
 }
 .kp .kp-btn--primary {
   background: var(--pb-ink);
@@ -99,7 +99,7 @@
   padding: 0;
   gap: 24px;
   position: relative;
-  border-radius: 12px;
+  border-radius: var(--kp-rect-radius);
 }
 .kp .pb-header .kp-logo img {
   width: 170px;
@@ -128,7 +128,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--kp-rect-radius);
   font-size: 15px;
   font-weight: 650;
   white-space: nowrap;
@@ -266,7 +266,7 @@
 .pb-float {
   position: absolute;
   z-index: 3;
-  border-radius: 9px;
+  border-radius: var(--kp-rect-radius);
   padding: 11px 18px;
   font-size: clamp(13px, 1.1vw, 21px);
   line-height: 1.05;
@@ -450,7 +450,7 @@
   padding: 18px 21px;
   background: #d5f1ca;
   color: var(--pb-ink);
-  border-radius: 12px;
+  border-radius: var(--kp-rect-radius);
   box-shadow: 0 8px 20px #103c2317;
   transform: rotate(-4deg);
   min-height: 118px;
@@ -533,7 +533,7 @@
 .pb-step-card {
   width: min(29.8%, 425px);
   padding: 32px 30px;
-  border-radius: 14px;
+  border-radius: var(--kp-rect-radius);
   background: #fff;
   box-shadow: 0 3px 14px #1c442409;
 }
@@ -582,7 +582,7 @@
   gap: 9px;
 }
 .pb-faq-list details {
-  border-radius: 5px;
+  border-radius: var(--kp-rect-radius);
   background: #fff;
   box-shadow: 0 3px 12px #193f2510;
 }
@@ -619,7 +619,7 @@
   padding-bottom: 0;
   text-align: center;
   background: var(--pb-bg);
-  border-radius: 0 0 55px 55px;
+  border-radius: 0 0 var(--kp-rect-radius) var(--kp-rect-radius);
   overflow: hidden;
 }
 .pb-community-copy {
@@ -742,7 +742,7 @@
     padding: 14px 20px 20px;
     border: 1px solid #dde6dc;
     box-shadow: 0 8px 25px #123d2722;
-    border-radius: 10px;
+    border-radius: var(--kp-rect-radius);
   }
   .kp .pb-header .kp-nav.kp-nav--open {
     display: flex;
@@ -795,7 +795,7 @@
   .pb-float {
     padding: 8px 10px;
     font-size: 11px;
-    border-radius: 6px;
+    border-radius: var(--kp-rect-radius);
     gap: 5px;
   }
   .pb-float--1 {
@@ -960,7 +960,7 @@
   flex-direction: column;
   background: #fff;
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--kp-rect-radius);
   overflow: hidden;
 }
 .kp .kp-founders article > img {
@@ -1309,9 +1309,9 @@
 /* Continuous Apple-style corners throughout the public site. Browsers
    without corner-shape support retain the same rounded rectangle fallback. */
 .kp {
-  --kp-radius-control: 16px;
-  --kp-radius-panel: 28px;
-  --kp-radius-large: 36px;
+  --kp-radius-control: var(--kp-rect-radius);
+  --kp-radius-panel: var(--kp-rect-radius);
+  --kp-radius-large: var(--kp-rect-radius);
 }
 .kp
   :is(
@@ -1330,7 +1330,7 @@
     .kp-form select
   ) {
   border-radius: var(--kp-radius-control);
-  corner-shape: squircle;
+  corner-shape: round;
 }
 .kp
   :is(
@@ -1347,7 +1347,7 @@
     .kp-nav.kp-nav--open
   ) {
   border-radius: var(--kp-radius-panel);
-  corner-shape: squircle;
+  corner-shape: round;
 }
 .kp .pb-header .kp-header-inner {
   border-radius: var(--kp-radius-panel);
@@ -1356,8 +1356,8 @@
   border-radius: var(--kp-radius-control);
 }
 .kp .pb-polaroids img {
-  border-radius: 14px;
-  corner-shape: squircle;
+  border-radius: var(--kp-rect-radius);
+  corner-shape: round;
 }
 .kp .pb-faq-list summary {
   border-radius: inherit;
@@ -1365,7 +1365,7 @@
 }
 .kp .pb-stores a {
   border-radius: 13px;
-  corner-shape: squircle;
+  corner-shape: round;
   overflow: clip;
 }
 .kp .pb-stores img {
@@ -1470,7 +1470,7 @@
   }
   .pb-hero-stage .pb-float {
     font-size: 11px;
-    border-radius: 13px;
+    border-radius: var(--kp-rect-radius);
     padding: 9px 11px;
     translate: calc(var(--badge-x, 0px) * var(--hero-progress, 0) * 0.1)
       calc(-20px * var(--hero-progress, 0));
@@ -1592,7 +1592,7 @@
     top: 64px;
     background: var(--pb-bg);
     border-radius: var(--kp-radius-panel);
-    corner-shape: squircle;
+    corner-shape: round;
     min-height: 100svh;
     justify-content: flex-start;
     padding: 0 10px 28px;
@@ -1686,9 +1686,9 @@
 /* Shared surface system: continuous corners, restrained neutral ambient
    shadows and a second contact shadow. No shadows on partner artwork. */
 .kp {
-  --kp-radius-control: 20px;
-  --kp-radius-panel: 32px;
-  --kp-radius-large: 40px;
+  --kp-radius-control: var(--kp-rect-radius);
+  --kp-radius-panel: var(--kp-rect-radius);
+  --kp-radius-large: var(--kp-rect-radius);
   --kp-shadow-control: 0 1px 2px #17251b12, 0 4px 12px #17251b0c;
   --kp-shadow-card: 0 2px 5px #17251b0b, 0 10px 28px #17251b0d;
   --kp-shadow-float: 0 3px 8px #17251b10, 0 16px 44px #17251b16;
@@ -1703,8 +1703,8 @@
     transform 0.18s ease;
 }
 .kp .pb-header .kp-nav a {
-  border-radius: 12px;
-  corner-shape: squircle;
+  border-radius: var(--kp-rect-radius);
+  corner-shape: round;
 }
 .kp .pb-header--compact .kp-header-inner,
 .kp .pb-header .kp-nav.kp-nav--open {
@@ -1727,7 +1727,7 @@
 .kp .privacy-content section,
 .kp .kp-faq details {
   border-radius: var(--kp-radius-panel);
-  corner-shape: squircle;
+  corner-shape: round;
 }
 .kp .kp-faq details {
   padding: 18px 20px;
@@ -1737,11 +1737,11 @@
 }
 .kp .kp-faq summary {
   border-radius: var(--kp-radius-control);
-  corner-shape: squircle;
+  corner-shape: round;
 }
 .kp .pb-hero-stage .pb-float {
   border-radius: var(--kp-radius-control);
-  corner-shape: squircle;
+  corner-shape: round;
   box-shadow: var(--kp-shadow-float);
 }
 .kp .pb-benefit,
@@ -1782,8 +1782,8 @@
 }
 @media (max-width: 900px) {
   .kp {
-    --kp-radius-control: 18px;
-    --kp-radius-panel: 28px;
+    --kp-radius-control: var(--kp-rect-radius);
+    --kp-radius-panel: var(--kp-rect-radius);
   }
   .kp .pb-header--compact .kp-header-inner {
     box-shadow: none;

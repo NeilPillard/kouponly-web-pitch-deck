@@ -145,3 +145,20 @@ Before production deployment, configure the following using the approved Cloudfl
 - Apply the D1 migration `0004_conversion_metrics.sql` to enable aggregate daily counters. This is independent of enquiry delivery. The authenticated `/admin` page reports the last 30 days. Clicks are intent signals, not verified installs/follows, and are not deduplicated.
 
 Before publishing, verify end-to-end production email delivery with one authorized test enquiry, verify app-store destinations, run Lighthouse/Core Web Vitals on production, and submit the sitemap in Google Search Console. No deployment is needed for local preview.
+
+### Events and RSVPs
+
+The public Events page uses `src/events.ts`. Add a real upcoming event to
+`publishedEvents` with a unique ID, title, ISO timestamp (including timezone),
+venue, city, description, and approved image URL/alt text. An optional registration
+closing timestamp controls RSVP availability. With no published events, the page
+shows the empty state. In local development only, use `/events?preview=1` to
+exercise the RSVP flow with synthetic attendee data; no real email is sent.
+
+Before deploying the RSVP feature, apply migration `0005_event_rsvps.sql` to
+the bound D1 database using the project's normal migration process. Configure the
+existing `RESEND_API_KEY`, `ENQUIRY_FROM_EMAIL` and `TURNSTILE_SECRET_KEY`
+secrets in the Pages environment. Test actual delivery to an authorised inbox.
+The authenticated admin page provides a CSV export of event registrations,
+including confirmation status and unique check-in references. Keep this roster
+private; use it to match attendees' confirmation emails at the entrance.

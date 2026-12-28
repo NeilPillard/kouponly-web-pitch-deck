@@ -1,7 +1,16 @@
 import { readFileSync, appendFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { parseEnquiry, publicEvents, emailContent } from './src/lib/enquiry'
+import {
+  parseEnquiry,
+  publicEvents,
+  emailContent,
+  conversionPage,
+  submissionEvent,
+} from './src/lib/enquiry'
+import { parseRsvp, rsvpEmail } from './src/lib/rsvp'
+import { publishedEvents, previewEvent, isRegistrationOpen } from './src/events'
+import { randomUUID } from 'node:crypto'
 import react from '@vitejs/plugin-react'
 import { parseConfigFileTextToJson } from 'typescript'
 import { defineConfig } from 'vitest/config'
@@ -9,6 +18,8 @@ import { createServer } from 'vite'
 import { configuredDownloadLinks, onRequest as downloadPage } from './functions/download'
 import {
   lifestyleMetadata,
+  socialMetadata,
+  pageStructuredData,
   noIndexPaths,
   redirects,
   type PagePath,
@@ -48,7 +59,11 @@ export default defineConfig({
             res.end()
             return
           }
-          if (url.pathname === '/api/enquiry' || url.pathname === '/api/track') {
+          if (
+            url.pathname === '/api/enquiry' ||
+            url.pathname === '/api/track' ||
+            url.pathname === '/api/rsvp'
+          ) {
             if (req.method !== 'POST') {
               res.writeHead(405)
               res.end()
@@ -71,7 +86,35 @@ export default defineConfig({
                 }
               }
               const data = JSON.parse(body)
-              if (url.pathname === '/api/enquiry') {
+              if (url.pathname === '/api/rsvp') {
+                const rsvp = parseRsvp(data)
+                if (!rsvp) {
+                  respond(400, {
+                    error: 'Please enter valid details in all four fields.',
+                  })
+                  return
+                }
+                const event = [...publishedEvents, previewEvent()].find(
+                  (item) => item.id === rsvp.eventId,
+                )
+                if (!event || !isRegistrationOpen(event)) {
+                  respond(404, { error: 'RSVPs for this event are not open.' })
+                  return
+                }
+                appendFileSync(
+                  join(tmpdir(), 'kouponly-local-email-outbox.jsonl'),
+                  JSON.stringify({
+                    createdAt: new Date().toISOString(),
+                    to: rsvp.email,
+                    ...rsvpEmail(event, {
+                      name: rsvp.name,
+                      reference: 'KP-LOCAL-' + randomUUID(),
+                    }),
+                  }) + '\n',
+                  { mode: 0o600 },
+                )
+                respond(200, { ok: true, preview: true })
+              } else if (url.pathname === '/api/enquiry') {
                 const enquiry = parseEnquiry(data)
                 if (!enquiry) {
                   respond(400, {
@@ -91,10 +134,13 @@ export default defineConfig({
                 appendFileSync(
                   join(tmpdir(), 'kouponly-local-conversions.jsonl'),
                   JSON.stringify({
-                    event:
+                    event: submissionEvent(enquiry.kind),
+                    page:
                       enquiry.kind === 'vendor'
-                        ? 'vendor_submitted'
-                        : 'enquiry_submitted',
+                        ? '/brands'
+                        : enquiry.kind === 'ambassador'
+                          ? '/careers'
+                          : '/contact',
                   }) + '\n',
                   { mode: 0o600 },
                 )
@@ -106,7 +152,8 @@ export default defineConfig({
                 }
                 appendFileSync(
                   join(tmpdir(), 'kouponly-local-conversions.jsonl'),
-                  JSON.stringify({ event: data.event }) + '\n',
+                  JSON.stringify({ event: data.event, page: conversionPage(data.page) }) +
+                    '\n',
                   { mode: 0o600 },
                 )
                 respond(204)
@@ -168,6 +215,8 @@ export default defineConfig({
             for (const path of Object.keys(lifestyleMetadata) as PagePath[]) {
               const { title, description } = lifestyleMetadata[path]
               const url = `https://kouponly.in${path}`
+              const social = socialMetadata(path)
+              const schema = pageStructuredData(path, { apple, google })
               const html = template
                 .replace(
                   /<title>[^<]*<\/title>/,
@@ -195,6 +244,27 @@ export default defineConfig({
                 .replace(
                   /(rel="canonical"\s+href=")[^"]*/,
                   (_match, prefix) => prefix + url,
+                )
+                .replace(
+                  /((?:property|name)="(?:og|twitter):image"\s+content=")[^"]*/g,
+                  (_match, prefix) => prefix + escapeHtml(social.url),
+                )
+                .replace(
+                  /(property="og:image:width"\s+content=")[^"]*/,
+                  (_match, prefix) => prefix + social.width,
+                )
+                .replace(
+                  /(property="og:image:height"\s+content=")[^"]*/,
+                  (_match, prefix) => prefix + social.height,
+                )
+                .replace(
+                  /(property="og:image:alt"\s+content=")[^"]*/,
+                  (_match, prefix) => prefix + escapeHtml(social.alt),
+                )
+                .replace(
+                  '</head>',
+                  () =>
+                    `${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : ''}</head>`,
                 )
                 .replace(
                   '<div id="root"></div>',

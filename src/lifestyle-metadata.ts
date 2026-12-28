@@ -1,18 +1,23 @@
 export const lifestyleMetadata = {
   '/': {
-    title: 'Kouponly | Student Discounts & Student Super App India',
+    title: 'Kouponly – India’s Student Discounts & Super App',
     description:
-      'Download Kouponly, the free student app for India. Discover meaningful student discounts today, with paid creative campaigns and growth opportunities coming soon.',
+      'Download Kouponly, India’s free student super app. Explore exclusive student discounts at cafés, restaurants, gyms and more. Earn and Grow are coming soon.',
   },
   '/students': {
     title: 'Student Discounts & Opportunities in India | Kouponly',
     description:
-      'Discover student discounts on food, fitness, beauty and more. Download Kouponly for free and stay connected for future paid campaigns and opportunities.',
+      'Find student discounts on food, fitness, beauty and more with Kouponly. Download the free app and explore upcoming campaigns and opportunities.',
   },
   '/brands': {
-    title: 'Student Marketing & Vendor Partnerships India | Kouponly',
+    title: 'Partner with Kouponly | Reach Students in India',
     description:
       'Reach students in India with Kouponly. List meaningful student offers, explore future creative campaigns, and apply to become a vendor.',
+  },
+  '/events': {
+    title: 'Upcoming Student Events in India | Kouponly',
+    description:
+      'Discover upcoming Kouponly student events, community meetups and RSVP for confirmed event listings.',
   },
   '/community': {
     title: 'Student Community & Campus Events India | Kouponly',
@@ -22,10 +27,10 @@ export const lifestyleMetadata = {
   '/careers': {
     title: 'Student Ambassador Opportunities India | Kouponly',
     description:
-      'Help build the Kouponly student community on your campus. Learn about student ambassador opportunities in India and express interest by email.',
+      'Apply to become a Kouponly Campus Ambassador in India. Help grow your campus community and build experience in outreach, leadership and events.',
   },
   '/founders': {
-    title: 'About Kouponly | Meet Our Founders',
+    title: 'Kouponly Founders | Neil Jose Pillard & Aazam Thakur',
     description:
       'Meet Neil Jose Pillard and Aazam Thakur, the founders building Kouponly to help students in India save, earn and grow.',
   },
@@ -56,6 +61,11 @@ export const lifestyleMetadata = {
     title: 'Kouponly Launch Updates',
     description: 'Register for Kouponly launch updates and future opportunities.',
   },
+  '/investment': {
+    title: 'Kouponly | Indian Student Technology Startup & Investor Enquiries',
+    description:
+      'Learn about Kouponly, an Indian student technology startup connecting students and businesses. Meet founders Neil Jose Pillard and Aazam Thakur and contact us for investment enquiries.',
+  },
   '/investors': {
     title: 'Kouponly Investor Overview',
     description: 'Company information and investor overview for Kouponly.',
@@ -73,12 +83,95 @@ export const redirects: Record<string, string> = {
   '/blog': '/community',
   '/team': '/founders',
   '/partner-with-us': '/brands#apply',
-  '/ugc-marketing': '/brands#campaigns',
-  '/events': '/community#events',
+  '/ugc-marketing': '/brands#apply',
   '/workshops': '/students#grow',
 }
 export function canonicalPage(pathname: string): PagePath {
   const path = pathname.replace(/\/$/, '') || '/'
   const redirected = redirects[path]?.split('#')[0] || path
   return Object.hasOwn(lifestyleMetadata, redirected) ? (redirected as PagePath) : '/404'
+}
+
+const defaultSocial = {
+  path: '/lifestyle/community/social.jpg',
+  width: 1200,
+  height: 630,
+  alt: 'Students showing the Kouponly app at our first community event',
+}
+const socialImages: Partial<Record<PagePath, typeof defaultSocial>> = {
+  '/students': {
+    path: '/lifestyle/community/app-1280.webp',
+    width: 1280,
+    height: 720,
+    alt: 'Students using the Kouponly app at the first community event in Kochi',
+  },
+  '/brands': {
+    path: '/lifestyle/community/friends-1280.webp',
+    width: 1280,
+    height: 720,
+    alt: 'Students connecting at the Kouponly community event at ViiBee The Cafe',
+  },
+  '/community': {
+    path: '/lifestyle/community/app-1280.webp',
+    width: 1280,
+    height: 720,
+    alt: 'Kouponly students sharing the app at our first community event',
+  },
+  '/careers': {
+    path: '/lifestyle/community/friends-1280.webp',
+    width: 1280,
+    height: 720,
+    alt: 'Students meeting at the Kouponly community event',
+  },
+}
+export function socialMetadata(page: PagePath) {
+  const image = socialImages[page] ?? defaultSocial
+  return { ...image, url: `https://kouponly.in${image.path}` }
+}
+export function pageStructuredData(
+  page: PagePath,
+  stores: { apple?: string; google?: string },
+) {
+  if (noIndexPaths.includes(page)) return null
+  const graph: Record<string, unknown>[] = [
+    {
+      '@type': 'WebPage',
+      '@id': `https://kouponly.in${page}#webpage`,
+      url: `https://kouponly.in${page}`,
+      name: lifestyleMetadata[page].title,
+      description: lifestyleMetadata[page].description,
+      isPartOf: { '@id': 'https://kouponly.in/#website' },
+      inLanguage: 'en-IN',
+      about: { '@id': 'https://kouponly.in/#organization' },
+    },
+  ]
+  if (page !== '/')
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://kouponly.in/' },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: lifestyleMetadata[page].title.split(' | ')[0],
+          item: `https://kouponly.in${page}`,
+        },
+      ],
+    })
+  if ((page === '/' || page === '/students') && (stores.apple || stores.google))
+    graph.push({
+      '@type': 'MobileApplication',
+      '@id': 'https://kouponly.in/#app',
+      name: 'Kouponly',
+      description:
+        'Free student app for discovering student discounts at participating businesses in India.',
+      applicationCategory: 'LifestyleApplication',
+      operatingSystem: [stores.apple ? 'iOS' : '', stores.google ? 'Android' : '']
+        .filter(Boolean)
+        .join(', '),
+      downloadUrl: [stores.apple, stores.google].filter(Boolean),
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' },
+      publisher: { '@id': 'https://kouponly.in/#organization' },
+    })
+  return { '@context': 'https://schema.org', '@graph': graph }
 }

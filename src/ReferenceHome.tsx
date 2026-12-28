@@ -30,13 +30,15 @@ function StoreBadges() {
           key={file}
           href={href}
           aria-label={label}
-          onClick={() => track('download_click')}
+          onClick={() =>
+            track(file === 'app-store' ? 'ios_store_click' : 'android_store_click')
+          }
         >
           <img
-            src={`/lifestyle/preview/${file}.webp`}
+            src={`/lifestyle/preview/${file}.${file === 'app-store' ? 'svg' : 'png'}`}
             alt={label}
-            width="178"
-            height="54"
+            width={file === 'app-store' ? 120 : 564}
+            height={file === 'app-store' ? 40 : 168}
           />
         </a>
       ))}
@@ -44,7 +46,7 @@ function StoreBadges() {
   )
 }
 
-function Phone({
+export function Phone({
   screen,
   eager = false,
   className = '',
@@ -62,7 +64,10 @@ function Phone({
           <img
             key={item}
             className={item === screen ? 'pb-screen-active' : 'pb-screen-inactive'}
+            data-screen={item}
             src={`/lifestyle/preview/${item}.webp`}
+            srcSet={`/lifestyle/preview/${item}-480.webp 480w, /lifestyle/preview/${item}.webp 720w`}
+            sizes="(max-width: 600px) 235px, (max-width: 900px) 270px, 360px"
             alt={item === screen ? screens[item] : ''}
             aria-hidden={item !== screen || undefined}
             width="720"
@@ -79,85 +84,93 @@ function Phone({
 
 function Partners() {
   const [paused, setPaused] = useState(false)
+  const section = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const node = section.current
+    if (!node || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        node.classList.toggle('pb-marquee-offscreen', !entry.isIntersecting)
+      },
+      { rootMargin: '120px' },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
   return (
-    <section className="pb-partners pb-section" id="partners">
+    <section className="pb-partners pb-section" id="partners" ref={section}>
       <h2 className="pb-heading">
-        Our <span>partners</span>
+        A few of our <span>partners</span>
       </h2>
-      <p className="pb-intro">Explore participating businesses in the Kouponly app.</p>
-      <div className={`pb-marquees ${paused ? 'pb-marquees--paused' : ''}`}>
-        {[partnerShowcase.slice(0, 12), partnerShowcase.slice(12)].map((row, i) => (
-          <div className="pb-marquee" key={i}>
-            <div className={`pb-marquee-track pb-marquee-track--${i}`}>
-              {[0, 1].map((copy) => (
-                <div
-                  className="pb-marquee-row"
-                  key={copy}
-                  aria-hidden={copy === 1 ? true : undefined}
-                >
-                  {row.map((brand) => (
-                    <div
-                      className={`pb-partner${brand.fullBleed ? ' pb-partner--full' : ''}`}
-                      key={brand.name}
-                    >
-                      <img
-                        width="220"
-                        height="220"
-                        src={brand.image}
-                        loading="lazy"
-                        decoding="async"
-                        alt={copy ? '' : brand.name}
-                      />
-                      <span>{brand.name}</span>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
+      <div
+        className={`pb-marquees pb-circle-marquee ${paused ? 'pb-marquees--paused' : ''}`}
+      >
+        <div className="pb-marquee">
+          <div className="pb-marquee-track">
+            {[0, 1].map((copy) => (
+              <div
+                className="pb-marquee-row"
+                key={copy}
+                aria-hidden={copy === 1 || undefined}
+              >
+                {partnerShowcase.map((brand) => (
+                  <div
+                    className={`pb-partner${brand.fullBleed ? ' pb-partner--full' : ''}`}
+                    key={brand.name}
+                  >
+                    <img
+                      src={brand.image}
+                      alt={copy ? '' : brand.name}
+                      width="220"
+                      height="220"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                ))}
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
       <button
-        className="pb-pause"
+        className="pb-pause pb-logo-pause"
         type="button"
         aria-pressed={paused}
         onClick={() => setPaused((p) => !p)}
       >
-        {paused ? '▶ Play logos' : 'Ⅱ Pause logos'}
+        {paused ? 'Play logos' : 'Pause logos'}
       </button>
-      <a
-        className="pb-inline-link"
-        href="/brands"
-        onClick={() => track('vendor_apply_click')}
-      >
-        Become a partner →
-      </a>
+      <div className="kp-partner-actions">
+        <a className="pb-inline-link" href="/brands#partners">
+          View partners
+        </a>
+        <a
+          className="pb-inline-link"
+          href="/brands#apply"
+          onClick={() => track('vendor_apply_click')}
+        >
+          Become a Partner
+        </a>
+      </div>
     </section>
   )
 }
 
-const benefits = [
-  ['%', 'Meaningful discounts', 'Save at participating student-friendly businesses.'],
-  ['₹', 'Free for students', 'Download and browse offers for free.'],
-  ['↗', 'Explore new places', 'Discover cafés, fitness, beauty and more.'],
-  ['✦', 'Earn real money', 'Paid creative campaigns and challenges. Coming soon.'],
-  ['↑', 'Discover opportunities', 'Internships, workshops and more. Coming soon.'],
-  ['♥', 'Meet other students', 'Meet students and connect through our community.'],
-] as const
 const steps = [
   [
     'Find your next deal',
-    'Download Kouponly, create your account and follow the student verification instructions. Explore offers from participating businesses.',
+    'Download the app, verify your student account and browse offers.',
     'home',
   ],
   [
     'Redeem at the business',
-    'Choose an eligible offer and follow the in-app instructions at the counter.',
+    'Choose an offer and follow the redemption instructions at checkout.',
     'redeem-filled',
   ],
   [
     'Enjoy your savings',
-    'Show your confirmation to the staff and enjoy the eligible student offer.',
+    'Show your confirmation to staff and enjoy your savings.',
     'confirmation',
   ],
 ] as const
@@ -169,7 +182,15 @@ function Walkthrough() {
     let frame = 0
     function update() {
       frame = 0
-      const middle = window.innerHeight * 0.54
+      if (
+        window.innerWidth <= 900 ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      )
+        return
+      const middle = window.innerHeight * 0.5
+      const first = cards.current[0]?.getBoundingClientRect()
+      const last = cards.current[steps.length - 1]?.getBoundingClientRect()
+      if (!first || !last || first.top > window.innerHeight || last.bottom < 0) return
       const positions = cards.current.map((e) =>
         e
           ? Math.abs(
@@ -229,177 +250,25 @@ function Walkthrough() {
     </section>
   )
 }
-const faqs = [
-  [
-    'What is Kouponly?',
-    'Kouponly is a free student super app built for India. Discover student discounts today, with paid creative campaigns and growth opportunities in development.',
-  ],
-  [
-    'Who can use Kouponly?',
-    'Kouponly is built for students and recent graduates in India. Account and offer eligibility depend on the app’s verification requirements and terms.',
-  ],
-  [
-    'Is Kouponly free?',
-    'Yes. Students can download the app and browse offers for free. Individual offers have their own eligibility and terms.',
-  ],
-  [
-    'How do I redeem a discount?',
-    'Browse offers in the app, follow the verification and redemption instructions, and show the confirmation to staff at the participating business.',
-  ],
-  [
-    'Can I earn and grow with Kouponly?',
-    'Save is available now. We’re developing paid creative campaigns, challenges, events and opportunities. Follow our community for updates.',
-  ],
-  [
-    'How can my business become a partner?',
-    'Visit Partner with us to share your business details. Our team will review your application and get in touch.',
-  ],
-] as const
-
 export function ReferenceHome() {
-  const root = useRef<HTMLDivElement>(null)
-  const [benefitsPaused, setBenefitsPaused] = useState(false)
-  useEffect(() => {
-    const el = root.current
-    if (!el) return
-    const hero = el.querySelector<HTMLElement>('.pb-hero')
-    const benefits = el.querySelector<HTMLElement>('.pb-benefits')
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let frame = 0
-    const clamp = (n: number) => Math.min(1, Math.max(0, n))
-    function update() {
-      frame = 0
-      if (!el || !hero || !benefits) return
-      const height = window.innerHeight
-      const heroRect = hero.getBoundingClientRect()
-      const benefitsRect = benefits.getBoundingClientRect()
-      // Match the reference ranges: hero drifts up as the section leaves,
-      // and the six benefit banners converge from the sides on entry.
-      const heroProgress = reduced.matches
-        ? 1
-        : clamp(-heroRect.top / Math.max(heroRect.height - height, height * 0.45))
-      const benefitProgress = reduced.matches
-        ? 1
-        : clamp(
-            (height - benefitsRect.top) /
-              Math.max(height, Math.min(benefitsRect.height, height * 1.25)),
-          )
-      el.style.setProperty('--hero-progress', String(heroProgress))
-      el.style.setProperty('--benefit-progress', String(benefitProgress))
-      el.classList.toggle('pb-hero-offscreen', heroRect.bottom <= 0)
-    }
-    function schedule() {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    reduced.addEventListener('change', schedule)
-    return () => {
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-      reduced.removeEventListener('change', schedule)
-      cancelAnimationFrame(frame)
-    }
-  }, [])
   return (
-    <div className="pb-home" ref={root}>
-      <section className="pb-hero" id="hero">
+    <div className="pb-home">
+      <section className="pb-hero pb-hero--editorial" id="hero">
         <h1 className="pb-heading pb-hero-heading">
           <span className="pb-hero-line pb-hero-line-dark">India’s student</span>{' '}
           <span className="pb-hero-line">super app.</span>{' '}
-          <span className="pb-hero-line pb-hero-line-dark">Save. Earn.</span>{' '}
-          <span className="pb-hero-line">Grow.</span>
         </h1>
-        <div className="pb-hero-stage">
-          <Phone screen="home" eager />
-          <div className="pb-float pb-float--1">
-            <span aria-hidden="true">✦</span> Student discounts
-          </div>
-          <div className="pb-float pb-float--2">
-            <span aria-hidden="true">₹</span> Free for students
-          </div>
-          <div className="pb-float pb-float--3">
-            <span aria-hidden="true">↗</span> Earn &amp; grow
-            <br />
-            coming soon
-          </div>
-          <div className="pb-float pb-float--4">
-            <span aria-hidden="true">♥</span> Built for India
-          </div>
-        </div>
-        <StoreBadges />
         <p className="pb-intro">
-          Find student discounts on food, cafés, fitness and more. Download for free
-          today.
+          Discover exclusive student discounts at local restaurants, cafés, gyms and more.
+          Download Kouponly for free.
         </p>
+        <StoreBadges />
       </section>
       <Partners />
-      <section className="pb-benefits pb-section" id="what-is-it">
-        <h2 className="pb-heading">
-          Why use
-          <br />
-          <span>Kouponly?</span>
-        </h2>
-        <div className="pb-benefit-stage" id="who-is-it-for">
-          <div
-            className={`pb-benefit-window ${benefitsPaused ? 'pb-benefit-window--paused' : ''}`}
-          >
-            <div className="pb-benefit-banners">
-              {[0, 1].flatMap((copy) =>
-                benefits.map(([icon, title, copyText], i) => (
-                  <article
-                    key={`${copy}-${title}`}
-                    className={`pb-benefit pb-benefit--${i}${copy ? ' pb-benefit-repeat' : ''}`}
-                    aria-hidden={copy ? true : undefined}
-                  >
-                    <span className="pb-benefit-symbol" aria-hidden="true">
-                      {icon}
-                    </span>
-                    <div>
-                      <h3>{title}</h3>
-                      <p>{copyText}</p>
-                    </div>
-                  </article>
-                )),
-              )}
-            </div>
-          </div>
-          <Phone screen="offer" />
-        </div>
-        <button
-          className="pb-pause pb-benefit-pause"
-          type="button"
-          aria-pressed={benefitsPaused}
-          onClick={() => setBenefitsPaused((paused) => !paused)}
-        >
-          {benefitsPaused ? '▶ Play benefits' : 'Ⅱ Pause benefits'}
-        </button>
-        <a className="pb-inline-link" href="/students">
-          Explore Kouponly
-        </a>
-      </section>
+      <div id="what-is-it" className="pb-section-anchor">
+        <span id="who-is-it-for" className="pb-section-anchor" />
+      </div>
       <Walkthrough />
-      <p className="pb-preview-note">
-        App screenshots are illustrative; current offers and eligibility may vary.
-      </p>
-      <section className="pb-faq pb-section" id="faq">
-        <h2 className="pb-heading">
-          <span>FAQs</span>
-        </h2>
-
-        <div className="pb-faq-list">
-          {faqs.map(([q, a]) => (
-            <details key={q}>
-              <summary>
-                {q}
-                <span aria-hidden="true">+</span>
-              </summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
       <section className="pb-download pb-section" id="contact">
         <h2 className="pb-heading">
           Download
@@ -407,20 +276,57 @@ export function ReferenceHome() {
           <span>the app</span>
         </h2>
         <p className="pb-intro">Start saving today. Available on iOS and Android.</p>
-        <StoreBadges />
-        <div className="pb-community-copy" id="why">
-          <h3>Meet the Kouponly community.</h3>
-          <p>Join our student community for event announcements and app updates.</p>
+        <div className="pb-download-options">
+          <StoreBadges />
+          <div className="pb-download-qr pb-desktop-only">
+            <a
+              href="/download"
+              aria-label="Open Kouponly download page"
+              onClick={() => track('download_click')}
+            >
+              <img
+                src="/lifestyle/download-qr.png"
+                width="100"
+                height="100"
+                loading="lazy"
+                alt="QR code for kouponly.in/download"
+              />
+            </a>
+            <span>Scan to download</span>
+          </div>
+        </div>
+        <div className="pb-community-copy kp-home-social" id="why">
+          <h3>Follow Kouponly.</h3>
+          <p>New offers, campus events and app updates. Stay in the loop.</p>
           <div className="pb-community-links">
+            <a
+              href="https://www.instagram.com/kouponly/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track('instagram_main_click')}
+            >
+              Instagram · @kouponly
+            </a>
+            <a
+              href="https://www.instagram.com/kouponly.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track('instagram_india_click')}
+            >
+              Instagram · @kouponly.in
+            </a>
             <a
               href={whatsappCommunity}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               onClick={() => track('whatsapp_click')}
             >
-              Join WhatsApp ↗
+              Join the WhatsApp community
             </a>
-            <a href="/community">See our community ↗</a>
+          </div>
+          <div className="pb-community-secondary">
+            <a href="/community">Explore our community</a>
+            <a href="/events">Upcoming events</a>
           </div>
         </div>
         <div className="pb-polaroids">
@@ -431,11 +337,12 @@ export function ReferenceHome() {
             ],
             ['app', 'Students showing their Kouponly app at the first event'],
             ['red-bull', 'Red Bull at the Kouponly community event'],
-            ['crowd', 'The Kouponly community trying the app together'],
           ].map(([name, alt]) => (
             <figure key={name}>
               <img
                 src={`/lifestyle/community/${name}-640.webp`}
+                srcSet={`/lifestyle/community/${name}-640.webp 640w, /lifestyle/community/${name}-1280.webp 1280w`}
+                sizes="(max-width: 600px) 90vw, 33vw"
                 alt={alt}
                 width="640"
                 height="360"

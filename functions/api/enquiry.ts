@@ -1,15 +1,25 @@
-import { contactEmail, emailContent, parseEnquiry } from '../../src/lib/enquiry'
+import {
+  contactEmail,
+  emailContent,
+  parseEnquiry,
+  submissionEvent,
+} from '../../src/lib/enquiry'
 import { countConversion } from './track'
+import type { ConversionDatabase, EnquiryPagesFunction } from '../../src/lib/pages-types'
 
 type Env = {
   RESEND_API_KEY?: string
   ENQUIRY_FROM_EMAIL?: string
   TURNSTILE_SECRET_KEY?: string
-  WAITLIST_DB?: D1Database
+  WAITLIST_DB?: ConversionDatabase
 }
 const reply = (body: Record<string, unknown>, status = 200) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
-export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
+export const onRequestPost: EnquiryPagesFunction<Env> = async ({
+  request,
+  env,
+  waitUntil,
+}) => {
   if (
     request.headers.get('Origin') !== new URL(request.url).origin ||
     !request.headers.get('Content-Type')?.startsWith('application/json')
@@ -83,7 +93,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
       waitUntil(
         countConversion(
           env.WAITLIST_DB,
-          enquiry.kind === 'vendor' ? 'vendor_submitted' : 'enquiry_submitted',
+          submissionEvent(enquiry.kind),
+          enquiry.kind === 'vendor'
+            ? '/brands'
+            : enquiry.kind === 'ambassador'
+              ? '/careers'
+              : '/contact',
         ).catch(() => {}),
       )
     return reply({ ok: true })

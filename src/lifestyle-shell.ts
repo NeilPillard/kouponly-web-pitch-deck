@@ -1,9 +1,8 @@
 export const navigation = [
   { label: 'Home', href: '/' },
   { label: 'For Students', href: '/students' },
-  { label: 'Team', href: '/founders' },
-  { label: 'Careers', href: '/careers' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'For Businesses', href: '/brands' },
+  { label: 'Events', href: '/events' },
   { label: 'Blog', href: '/community' },
 ]
 

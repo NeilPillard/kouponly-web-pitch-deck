@@ -1527,18 +1527,48 @@ body:has(:is(.life, .life-waitlist)) {
   }
 }
 
-
 /* Three equally weighted student pillars and one unified business footer. */
-.life-footer-grid { grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)); }
-.life-discovery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.life-discovery-grid .life-discovery-card { grid-column: auto; grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-content: stretch; background: #fff; }
-.life-discovery-grid .life-card-photo { position: relative; order: 0; height: clamp(155px, 18vw, 240px); min-height: 0; }
-.life-discovery-grid .life-card-photo img { position: static; width: 100%; height: 100%; object-fit: cover; }
-.life-discovery-grid .life-card-copy { align-content: start; }
-.life-discovery-grid .life-feature--deals .life-card-category span { background: #18b852; color: #000; }
+.life-footer-grid {
+  grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr));
+}
+.life-discovery-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.life-discovery-grid .life-discovery-card {
+  grid-column: auto;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+  align-content: stretch;
+  background: #fff;
+}
+.life-discovery-grid .life-card-photo {
+  position: relative;
+  order: 0;
+  height: clamp(155px, 18vw, 240px);
+  min-height: 0;
+}
+.life-discovery-grid .life-card-photo img {
+  position: static;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.life-discovery-grid .life-card-copy {
+  align-content: start;
+}
+.life-discovery-grid .life-feature--deals .life-card-category span {
+  background: #18b852;
+  color: #000;
+}
 @media (max-width: 900px) {
-  .life-discovery-grid { grid-template-columns: 1fr; }
-  .life-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .life-discovery-grid {
+    grid-template-columns: 1fr;
+  }
+  .life-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.legacy-section-anchor { position: absolute; }
+.legacy-section-anchor {
+  position: absolute;
+}

@@ -31,10 +31,10 @@ describe('QR download endpoint', () => {
     const html = await response.text()
     const page = new DOMParser().parseFromString(html, 'text/html')
     expect(
-      page.querySelector(`a[href="${stores.APP_STORE_URL}"]`)?.textContent,
+      page.querySelector('a[href="/download?store=ios"]')?.getAttribute('aria-label'),
     ).toContain('Download on the App Store')
     expect(
-      page.querySelector(`a[href="${stores.GOOGLE_PLAY_URL}"]`)?.textContent,
+      page.querySelector('a[href="/download?store=android"]')?.getAttribute('aria-label'),
     ).toContain('Get it on Google Play')
     expect(html).not.toContain(apk)
     expect(Array.from(page.links).some((link) => link.href === whatsappInvite)).toBe(true)
@@ -83,8 +83,8 @@ describe('QR download endpoint', () => {
     const html = await response.text()
     expect(response.status).toBe(200)
     expect(response.headers.has('Location')).toBe(false)
-    expect(html).toContain(stores.APP_STORE_URL)
-    expect(html).toContain(stores.GOOGLE_PLAY_URL)
+    expect(html).toContain('/download?store=ios')
+    expect(html).toContain('/download?store=android')
   })
 
   it.each(['iPhone', 'Android', 'Desktop'])(
@@ -114,7 +114,11 @@ describe('QR download endpoint', () => {
       const response = download(agent, env)
       expect(response.status).toBe(200)
       expect(response.headers.has('Location')).toBe(false)
-      expect(await response.text()).toContain(availableLink)
+      expect(await response.text()).toContain(
+        availableLink === stores.APP_STORE_URL
+          ? '/download?store=ios'
+          : '/download?store=android',
+      )
     },
   )
 
@@ -161,6 +165,16 @@ describe('QR download endpoint', () => {
     expect(response.headers.get('Allow')).toBe('GET, HEAD')
   })
 
+  it('lets desktop visitors choose either approved store', () => {
+    expect(
+      download('Desktop', stores, 'GET', '/download?store=ios').headers.get('Location'),
+    ).toBe(stores.APP_STORE_URL)
+    expect(
+      download('Desktop', stores, 'GET', '/download?store=android').headers.get(
+        'Location',
+      ),
+    ).toBe(stores.GOOGLE_PLAY_URL)
+  })
   it('ignores caller-supplied redirect destinations', () => {
     expect(
       download('iPhone', stores, 'GET', '/download?url=https://evil.example').headers.get(
