@@ -1,18 +1,21 @@
+import { guideMetadata, getGuide, isGuidePath } from './seo-guides'
+
 export const lifestyleMetadata = {
+  ...guideMetadata,
   '/': {
     title: 'Kouponly – India’s Student Discounts & Super App',
     description:
-      'Download Kouponly, India’s free student super app. Explore exclusive student discounts at cafés, restaurants, gyms and more. Earn and Grow are coming soon.',
+      'Download Kouponly, India’s student super app. Explore exclusive student discounts at cafés, restaurants, gyms and more. Earn and Grow are coming soon.',
   },
   '/students': {
-    title: 'Student Discounts & Opportunities in India | Kouponly',
+    title: 'For Students | Save, Earn & Grow | Kouponly',
     description:
-      'Find student discounts on food, fitness, beauty and more with Kouponly. Download the free app and explore upcoming campaigns and opportunities.',
+      'Explore Kouponly for students: discounts available now, campus ambassador opportunities, and upcoming student campaigns and experiences.',
   },
   '/brands': {
-    title: 'Partner with Kouponly | Reach Students in India',
+    title: 'Become a Kouponly Vendor | Partner With Us',
     description:
-      'Reach students in India with Kouponly. List meaningful student offers, explore future creative campaigns, and apply to become a vendor.',
+      'Apply to list your business on Kouponly and introduce your brand to college and university students in India. Our team will guide you through onboarding.',
   },
   '/events': {
     title: 'Upcoming Student Events in India | Kouponly',
@@ -64,11 +67,7 @@ export const lifestyleMetadata = {
   '/investment': {
     title: 'Kouponly | Indian Student Technology Startup & Investor Enquiries',
     description:
-      'Learn about Kouponly, an Indian student technology startup connecting students and businesses. Meet founders Neil Jose Pillard and Aazam Thakur and contact us for investment enquiries.',
-  },
-  '/investors': {
-    title: 'Kouponly Investor Overview',
-    description: 'Company information and investor overview for Kouponly.',
+      'Explore Kouponly’s student technology platform, early traction, market opportunity and founders. Contact our team in Kochi, India for investor enquiries.',
   },
   '/admin': { title: 'Kouponly Admin', description: 'Kouponly administration portal.' },
   '/404': {
@@ -77,8 +76,9 @@ export const lifestyleMetadata = {
   },
 } as const
 export type PagePath = keyof typeof lifestyleMetadata
-export const noIndexPaths: PagePath[] = ['/waitlist', '/investors', '/admin', '/404']
+export const noIndexPaths: PagePath[] = ['/waitlist', '/admin', '/404']
 export const redirects: Record<string, string> = {
+  '/investors': '/investment',
   '/for-businesses': '/brands',
   '/blog': '/community',
   '/team': '/founders',
@@ -125,7 +125,15 @@ const socialImages: Partial<Record<PagePath, typeof defaultSocial>> = {
   },
 }
 export function socialMetadata(page: PagePath) {
-  const image = socialImages[page] ?? defaultSocial
+  const photo = isGuidePath(page) ? getGuide(page).photo : undefined
+  const image = photo
+    ? {
+        path: `/lifestyle/community/${photo.name}-1280.webp`,
+        width: 1280,
+        height: 720,
+        alt: photo.alt,
+      }
+    : (socialImages[page] ?? defaultSocial)
   return { ...image, url: `https://kouponly.in${image.path}` }
 }
 export function pageStructuredData(
@@ -145,15 +153,29 @@ export function pageStructuredData(
       about: { '@id': 'https://kouponly.in/#organization' },
     },
   ]
+  const guide = isGuidePath(page) ? getGuide(page) : undefined
   if (page !== '/')
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://kouponly.in/' },
+        ...(guide
+          ? [
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: guide.audience === 'student' ? 'For Students' : 'For Businesses',
+                item:
+                  guide.audience === 'student'
+                    ? 'https://kouponly.in/students'
+                    : 'https://kouponly.in/brands',
+              },
+            ]
+          : []),
         {
           '@type': 'ListItem',
-          position: 2,
-          name: lifestyleMetadata[page].title.split(' | ')[0],
+          position: guide ? 3 : 2,
+          name: guide?.label ?? lifestyleMetadata[page].title.split(' | ')[0],
           item: `https://kouponly.in${page}`,
         },
       ],
@@ -164,13 +186,12 @@ export function pageStructuredData(
       '@id': 'https://kouponly.in/#app',
       name: 'Kouponly',
       description:
-        'Free student app for discovering student discounts at participating businesses in India.',
+        'Student app for discovering student discounts at participating businesses in India.',
       applicationCategory: 'LifestyleApplication',
       operatingSystem: [stores.apple ? 'iOS' : '', stores.google ? 'Android' : '']
         .filter(Boolean)
         .join(', '),
       downloadUrl: [stores.apple, stores.google].filter(Boolean),
-      offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' },
       publisher: { '@id': 'https://kouponly.in/#organization' },
     })
   return { '@context': 'https://schema.org', '@graph': graph }

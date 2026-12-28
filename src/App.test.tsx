@@ -1,7 +1,9 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { partnerShowcase } from './partner-showcase'
+import { guidePaths, getGuide } from './seo-guides'
+import { lifestyleMetadata, pageStructuredData } from './lifestyle-metadata'
 
 describe('Kouponly student ecosystem home', () => {
   it('keeps existing deep links and makes the student routes easy to find', () => {
@@ -20,10 +22,9 @@ describe('Kouponly student ecosystem home', () => {
       'href',
       '#main-content',
     )
-    expect(screen.getByRole('link', { name: 'Explore our community' })).toHaveAttribute(
-      'href',
-      '/community',
-    )
+    expect(
+      within(screen.getByRole('main')).getByRole('link', { name: 'Instagram' }),
+    ).toHaveAttribute('href', 'https://www.instagram.com/kouponly/')
     expect(
       within(screen.getByRole('banner')).getByRole('link', { name: 'Get the app' }),
     ).toHaveAttribute('href', '/download')
@@ -46,6 +47,7 @@ describe('Kouponly student ecosystem home', () => {
     '/terms',
     '/support',
     '/delete-account',
+    ...guidePaths,
   ])('shares the same navigation and footer on %s', (pathname) => {
     render(<App pathname={pathname} />)
     const nav = within(screen.getByRole('navigation', { name: 'Main navigation' }))
@@ -75,6 +77,17 @@ describe('Kouponly student ecosystem home', () => {
     }
   })
 
+  it('does not advertise the app as free in public copy or search metadata', () => {
+    const { container } = render(<App pathname="/" />)
+    expect(container.textContent).not.toMatch(/\bfree\b/i)
+    expect(JSON.stringify(lifestyleMetadata)).not.toMatch(/\bfree\b/i)
+    const schema = pageStructuredData('/', {
+      apple: 'https://apps.apple.com/in/app/kouponly/id6804283601',
+    })
+    expect(JSON.stringify(schema)).not.toMatch(/\bfree\b|"price":0|"offers"/i)
+    expect(container.querySelectorAll('.pb-stores img[loading="eager"]')).toHaveLength(4)
+  })
+
   it('keeps the home hero focused on the download action without a floating phone or perks', () => {
     const { container } = render(<App pathname="/" />)
     const hero = container.querySelector('.pb-hero')!
@@ -84,7 +97,7 @@ describe('Kouponly student ecosystem home', () => {
     expect(container.querySelector('.pb-walk .pb-phone')).toBeInTheDocument()
   })
 
-  it('lists the selected logo-backed vendors in priority order on both partner surfaces', () => {
+  it('lists the selected logo-backed vendors in priority order on the homepage only', () => {
     expect(partnerShowcase).toHaveLength(53)
     expect(partnerShowcase[0].name).toBe('Chai Sutta Bar')
     expect(partnerShowcase[1].name).toBe('Hoy Punjab')
@@ -94,30 +107,18 @@ describe('Kouponly student ecosystem home', () => {
     expect(
       container.querySelectorAll('.pb-marquee-row:not([aria-hidden]) .pb-partner'),
     ).toHaveLength(53)
-    expect(screen.getByRole('link', { name: 'View partners' })).toHaveAttribute(
-      'href',
-      '/brands#partners',
-    )
+    expect(screen.queryByRole('link', { name: 'View partners' })).not.toBeInTheDocument()
     rerender(<App pathname="/brands" />)
-    const labels = Array.from(
-      container.querySelectorAll('.kp-vendor-entry figcaption'),
-      (caption) => caption.textContent,
-    )
-    expect(labels).toEqual(partnerShowcase.map((partner) => partner.name))
-    expect(container.querySelectorAll('.kp-vendor-circle img')).toHaveLength(53)
-    expect(
-      container.querySelectorAll('.kp-vendor-circle .kp-partner-name-only'),
-    ).toHaveLength(0)
+    expect(container.querySelector('#partners')).not.toBeInTheDocument()
+    expect(container.querySelectorAll('.kp-vendor-circle img')).toHaveLength(0)
   })
 
-  it('prioritises the application over the partner directory and reserves email fallback for errors', () => {
+  it('keeps the business page focused on the application and reserves email fallback for errors', () => {
     const { container } = render(<App pathname="/brands" />)
     const form = container.querySelector('#apply')!
-    const partners = container.querySelector('#partners')!
     expect(container.querySelector('.kp-partnership-benefits')).not.toBeInTheDocument()
-    expect(
-      form.compareDocumentPosition(partners) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+    expect(form).toBeInTheDocument()
+    expect(container.querySelector('#partners')).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Open in email app' }),
     ).not.toBeInTheDocument()
@@ -190,7 +191,7 @@ describe('Kouponly student ecosystem home', () => {
     expect(
       within(screen.getByRole('contentinfo')).getByRole('link', { name: 'For Students' }),
     ).toHaveAttribute('href', '/students')
-    expect(document.title).toContain('Student Discounts & Opportunities in India')
+    expect(document.title).toBe(lifestyleMetadata['/students'].title)
   })
 
   it('unifies businesses and brands in the main navigation', () => {
@@ -202,8 +203,8 @@ describe('Kouponly student ecosystem home', () => {
     )
     expect(header.queryByRole('link', { name: 'For Brands' })).not.toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: 'A few of our partners' }),
-    ).toBeInTheDocument()
+      screen.queryByRole('heading', { name: 'A few of our partners' }),
+    ).not.toBeInTheDocument()
   })
 
   it('shows two founders only and includes an ambassador careers page', () => {
@@ -456,6 +457,122 @@ describe('Public events and RSVP', () => {
     } finally {
       vi.unstubAllGlobals()
       window.history.replaceState(null, '', '/')
+    }
+  })
+})
+
+describe('Public investor overview', () => {
+  it.each(['/investment', '/investors'])(
+    'shows only the public investor overview at %s',
+    (pathname) => {
+      const { container } = render(<App pathname={pathname} />)
+      const main = within(screen.getByRole('main'))
+      expect(main.getByRole('heading', { level: 1 })).toHaveTextContent(
+        "Building for India's student economy.",
+      )
+      expect(main.getByText('1,100+')).toBeInTheDocument()
+      expect(main.getByText('50+')).toBeInTheDocument()
+      expect(main.getByText('45M')).toBeInTheDocument()
+      expect(main.getByText('Neil Jose Pillard')).toBeInTheDocument()
+      expect(main.getByText('Aazam Thakur')).toBeInTheDocument()
+      expect(main.getByText(/Vallathol Junction/)).toBeInTheDocument()
+      expect(main.getByRole('link', { name: 'info@kouponly.in' })).toHaveAttribute(
+        'href',
+        'mailto:info@kouponly.in?subject=Kouponly%20investor%20enquiry',
+      )
+      expect(
+        main.queryByText(/revenue projections|use of funds|raising \$|for 5% equity/i),
+      ).not.toBeInTheDocument()
+      expect(container.querySelector('.investor-page')).not.toBeInTheDocument()
+      expect(document.title).toContain('Investor Enquiries')
+    },
+  )
+})
+
+describe('Campus ambassador navigation', () => {
+  it('connects the student CTA and mobile navigation to the same form', () => {
+    const { rerender } = render(<App pathname="/students" />)
+    expect(
+      within(screen.getByRole('main')).getByRole('link', {
+        name: 'Apply to be an ambassador',
+      }),
+    ).toHaveAttribute('href', '/careers#ambassador-apply')
+    expect(document.querySelector('.kp-mobile-ambassador-link')).toHaveAttribute(
+      'href',
+      '/careers#ambassador-apply',
+    )
+    rerender(<App pathname="/careers" />)
+    const form = document.getElementById('ambassador-apply')!
+    expect(within(form).getByLabelText('Your name')).toBeRequired()
+    expect(within(form).getByLabelText('College or university')).toBeRequired()
+  })
+  it('focuses the form heading after arriving on the application fragment', async () => {
+    const previous =
+      window.location.pathname + window.location.search + window.location.hash
+    window.history.replaceState(null, '', '/careers#ambassador-apply')
+    try {
+      render(<App pathname="/careers" />)
+      await waitFor(() => {
+        expect(
+          screen.getByRole('heading', { name: 'Apply to be a Campus Ambassador.' }),
+        ).toHaveFocus()
+      })
+    } finally {
+      window.history.replaceState(null, '', previous)
+    }
+  })
+})
+
+describe('Search landing pages', () => {
+  it.each(guidePaths)(
+    'renders distinct, indexable content and conversion links for %s',
+    (path) => {
+      const guide = getGuide(path)
+      render(<App pathname={path} />)
+      const main = within(screen.getByRole('main'))
+      expect(main.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+      expect(main.getByRole('heading', { level: 1 })).toHaveTextContent(guide.heading)
+      expect(
+        main.getByRole('link', {
+          name:
+            guide.audience === 'business'
+              ? 'Apply to become a vendor'
+              : 'Find offers in the app',
+        }),
+      ).toHaveAttribute(
+        'href',
+        guide.audience === 'business' ? '/brands#apply' : '/download',
+      )
+      expect(document.title).toBe(guide.title)
+      expect(main.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument()
+      expect(new Set(guide.sections.map((section) => section.heading)).size).toBe(
+        guide.sections.length,
+      )
+      expect(JSON.stringify(pageStructuredData(path, {}))).toContain(
+        'https://kouponly.in' + path,
+      )
+    },
+  )
+  it('links guides from the relevant audience pages', () => {
+    const { rerender } = render(<App pathname="/students" />)
+    for (const path of guidePaths.filter(
+      (path) => getGuide(path).audience === 'student',
+    )) {
+      expect(
+        within(screen.getByRole('main')).getByRole('link', {
+          name: getGuide(path).label,
+        }),
+      ).toHaveAttribute('href', path)
+    }
+    rerender(<App pathname="/brands" />)
+    for (const path of guidePaths.filter(
+      (path) => getGuide(path).audience === 'business',
+    )) {
+      expect(
+        within(screen.getByRole('main')).getByRole('link', {
+          name: getGuide(path).label,
+        }),
+      ).toHaveAttribute('href', path)
     }
   })
 })

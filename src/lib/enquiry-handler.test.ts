@@ -45,6 +45,30 @@ describe('production application delivery handler (mocked external services)', (
     expect(mail.subject).toBe('New Kouponly vendor application')
     expect(mail.text).toContain('Phone: +91 9876543210')
   })
+  it('delivers campus ambassador applications to the same team inbox', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ success: true, hostname: 'kouponly.in' }))
+      .mockResolvedValueOnce(Response.json({ id: 'mail-ambassador-test' }))
+    vi.stubGlobal('fetch', fetchMock)
+    const res = await onRequestPost(
+      context({
+        kind: 'ambassador',
+        name: 'QA student',
+        email: 'qa@example.invalid',
+        campus: 'QA university',
+        city: 'Kochi',
+        message: 'Local QA only',
+        token: 'test-token',
+      }),
+    )
+    expect(res.status).toBe(200)
+    const mail = JSON.parse(fetchMock.mock.calls[1][1].body)
+    expect(mail.to).toEqual(['info@kouponly.in'])
+    expect(mail.reply_to).toBe('qa@example.invalid')
+    expect(mail.subject).toBe('New Kouponly Campus Ambassador application')
+    expect(mail.text).toContain('College or university: QA university')
+  })
   it('does not report success when the email service fails', async () => {
     vi.stubGlobal(
       'fetch',

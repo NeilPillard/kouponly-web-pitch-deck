@@ -202,7 +202,7 @@ export function ProductShowcase() {
 const steps = [
   {
     name: 'Get Kouponly',
-    copy: 'Download Kouponly for free on iOS or Android and follow the install steps.',
+    copy: 'Download Kouponly on iOS or Android and follow the install steps.',
     image: 'download',
     alt: 'Kouponly download screen with the Android APK button',
   },

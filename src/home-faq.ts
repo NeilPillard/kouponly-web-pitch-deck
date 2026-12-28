@@ -1,7 +1,7 @@
 export const faqs = [
   [
     'What is Kouponly?',
-    'Kouponly is a free student super app built for India. Discover student discounts today, with paid creative campaigns and growth opportunities in development.',
+    'Kouponly is a student super app built for India. Discover student discounts today, with paid creative campaigns and growth opportunities in development.',
   ],
   [
     'Who can use Kouponly?',

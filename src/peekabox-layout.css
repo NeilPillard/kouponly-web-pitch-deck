@@ -1492,7 +1492,7 @@
   .pb-hero > .pb-stores {
     margin: 16px auto 0;
     padding: 0 16px;
-    animation: pb-phone-enter 0.8s cubic-bezier(0.22, 0.9, 0.25, 1.15) 1.6s both;
+    animation: none;
   }
   .pb-stores img {
     width: clamp(132px, 38vw, 168px);

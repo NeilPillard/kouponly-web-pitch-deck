@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   canonicalPage,
   lifestyleMetadata,
@@ -16,22 +16,10 @@ import {
   NotFound,
   PublicPage,
   PublicInvestorPage,
+  SeoGuidePage,
 } from './Lifestyle'
 import { EventsPage } from './EventsPage'
-import {
-  founders,
-  marketStats,
-  problemStatements,
-  projectionYears,
-  verificationSteps,
-  type Founder,
-} from './content'
-
-// The original investor presentation remains available on /investors while the public
-// route is a student-first product page.
-/* eslint-disable @typescript-eslint/no-unused-vars */
-
-const totalSections = 10
+import { isGuidePath } from './seo-guides'
 const TURNSTILE_SITE_KEY = '0x4AAAAAAFSnYhXbadK8llya'
 declare global {
   interface Window {
@@ -51,17 +39,6 @@ declare global {
   }
 }
 
-type SectionTone = 'wine' | 'ink' | 'lime' | 'paper'
-
-type InvestorSectionProps = {
-  number: number
-  label: string
-  tone?: SectionTone
-  className?: string
-  hideLabel?: boolean
-  children: ReactNode
-}
-
 function Brand({ onDark = false }: { onDark?: boolean }) {
   return (
     <span className={`brand${onDark ? '' : ' brand--dark'}`}>
@@ -71,442 +48,6 @@ function Brand({ onDark = false }: { onDark?: boolean }) {
         alt="Kouponly"
       />
     </span>
-  )
-}
-
-function CouponSeam() {
-  return <div className="coupon-seam" aria-hidden="true" />
-}
-
-function SectionHeader({ number, label }: { number: number; label: string }) {
-  return (
-    <div className="section-header" id={`section-${number}-label`}>
-      <span>
-        {String(number).padStart(2, '0')} / {totalSections}
-      </span>
-      <strong>{label}</strong>
-    </div>
-  )
-}
-
-function InvestorSection({
-  number,
-  label,
-  tone = 'wine',
-  className = '',
-  children,
-}: InvestorSectionProps) {
-  return (
-    <section
-      id={`slide-${number}`}
-      className={`investor-section investor-section--${tone} ${className}`}
-      aria-labelledby={`section-${number}-label`}
-    >
-      <CouponSeam />
-      <div className="section-shell">
-        <SectionHeader number={number} label={label} />
-        <div className="section-content">{children}</div>
-      </div>
-    </section>
-  )
-}
-
-const investorNavigation = [
-  { label: 'Overview', target: 'slide-1' },
-  { label: 'Problem', target: 'slide-2' },
-  { label: 'Solution', target: 'slide-3' },
-  { label: 'Market', target: 'slide-4' },
-  { label: 'Contact', target: 'slide-10' },
-]
-
-function SiteHeader({
-  activeSection,
-  items = investorNavigation,
-}: {
-  activeSection: string
-  items?: Array<{ label: string; target: string; href?: string }>
-}) {
-  const [menuOpen, setMenuOpen] = useState(false)
-
-  return (
-    <header className={`site-header${menuOpen ? ' is-menu-open' : ''}`}>
-      <div className="site-header__inner">
-        <a className="site-logo" href="#slide-1" aria-label="Kouponly home">
-          <Brand onDark />
-        </a>
-        <button
-          className="menu-toggle"
-          type="button"
-          aria-expanded={menuOpen}
-          aria-controls="site-navigation"
-          aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span />
-          <span />
-        </button>
-        <nav className="site-nav" id="site-navigation" aria-label="Investor overview">
-          {items.map((item) => {
-            const href = item.href ?? `#${item.target}`
-            return (
-              <a
-                key={href}
-                href={href}
-                aria-current={
-                  item.target && activeSection === item.target ? 'location' : undefined
-                }
-                onClick={() => setMenuOpen(false)}
-              >
-                {item.label}
-              </a>
-            )
-          })}
-        </nav>
-        <a className="header-cta" href="#slide-10">
-          Connect
-        </a>
-      </div>
-    </header>
-  )
-}
-
-function ProductScreenshot({
-  src,
-  alt,
-  className = '',
-}: {
-  src: string
-  alt: string
-  className?: string
-}) {
-  return <img className={`product-screenshot ${className}`} src={src} alt={alt} />
-}
-
-function ProofBadge({ children }: { children: ReactNode }) {
-  return (
-    <span className="proof-badge">
-      <span aria-hidden="true">✓</span>
-      {children}
-    </span>
-  )
-}
-
-function Intro() {
-  return (
-    <InvestorSection number={1} label="Investor overview" className="hero-section">
-      <div className="hero-copy">
-        <ProofBadge>Created for Students</ProofBadge>
-        <h1>The Student Ecosystem.</h1>
-        <p>Save. Earn. Learn. Experience it all.</p>
-        <div className="hero-actions">
-          <a className="button button--lime" href="#slide-8">
-            The opportunity
-          </a>
-          <a className="button button--ghost" href="#slide-10">
-            The founders
-          </a>
-        </div>
-      </div>
-      <div className="hero-visual">
-        <div className="product-stage" aria-hidden="true" />
-        <ProductScreenshot
-          src="/deck-assets/supplied/discovery-transparent.webp"
-          alt="Kouponly product interface displaying local student offers"
-          className="hero-device"
-        />
-      </div>
-    </InvestorSection>
-  )
-}
-
-function Problem() {
-  return (
-    <InvestorSection number={2} label="Problem" tone="lime" className="problem-section">
-      <div className="section-intro">
-        <p className="kicker">The disconnect</p>
-        <h2>Students look for value. Markets look for exposure</h2>
-      </div>
-      <ul className="problem-list">
-        {problemStatements.map((statement, index) => (
-          <li key={statement}>
-            <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            <p>{statement}</p>
-          </li>
-        ))}
-      </ul>
-    </InvestorSection>
-  )
-}
-
-function Solution() {
-  return (
-    <InvestorSection
-      number={3}
-      label="Solution"
-      tone="paper"
-      className="solution-section"
-    >
-      <div className="section-intro">
-        <p className="kicker">Meet Kouponly</p>
-        <h2>Student Life. Reimagined.</h2>
-        <p className="lede">
-          One platform that brings savings, opportunities, experiences, skills, and
-          rewards together.
-        </p>
-        <div className="proof-row" aria-label="Kouponly value proposition">
-          <ProofBadge>Real Students</ProofBadge>
-          <ProofBadge>Real Value</ProofBadge>
-          <ProofBadge>Real Results</ProofBadge>
-        </div>
-      </div>
-      <div className="solution-visuals">
-        <ProductScreenshot
-          src="/deck-assets/supplied/welcome-transparent.webp"
-          alt="Kouponly creator and work discovery screen"
-        />
-      </div>
-    </InvestorSection>
-  )
-}
-
-function Market() {
-  return (
-    <InvestorSection number={4} label="Market opportunity" tone="ink">
-      <div className="section-intro section-intro--split">
-        <p className="kicker">The opportunity</p>
-        <h2>Young India is already moving.</h2>
-        <p className="lede">
-          Mobile-first consumers discover, decide, and share in real time. Kouponly meets
-          them at the moment of choice.
-        </p>
-      </div>
-      <img
-        className="market-suite-image"
-        src="/deck-assets/supplied/journey-flow.webp"
-        alt="Kouponly app screens for profile, discovery, and creator campaigns"
-      />
-      <ul className="metric-grid">
-        {marketStats.map((stat) => (
-          <li className="metric-card" key={stat.label}>
-            <b>{stat.label}</b>
-            <strong>{stat.value}</strong>
-            <p>{stat.note}</p>
-          </li>
-        ))}
-      </ul>
-    </InvestorSection>
-  )
-}
-
-function Verification() {
-  return (
-    <InvestorSection number={5} label="Technology" tone="lime">
-      <div className="section-intro section-intro--split">
-        <p className="kicker">Trust, built in</p>
-        <h2>Real students. Real value.</h2>
-      </div>
-      <ol className="verification-grid">
-        {verificationSteps.map((step, index) => (
-          <li key={step.title}>
-            <span className="verification-grid__number" aria-hidden="true">
-              0{index + 1}
-            </span>
-            <p className="verification-grid__timing">{step.timing}</p>
-            <h3>{step.title}</h3>
-            <p>{step.copy}</p>
-          </li>
-        ))}
-      </ol>
-    </InvestorSection>
-  )
-}
-
-function FounderProfile({ founder, number }: { founder: Founder; number: number }) {
-  return (
-    <InvestorSection
-      number={number}
-      label={founder.fullName}
-      tone={number === 8 ? 'wine' : 'paper'}
-      className="founder-profile"
-    >
-      <div className="founder-profile__identity">
-        <div className="founder-profile__portrait">
-          <img src={`/deck-assets/supplied/${founder.id}.webp`} alt={founder.name} />
-          <a
-            className="founder-profile__linkedin"
-            href={founder.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            LinkedIn
-          </a>
-        </div>
-        <div>
-          <p className="kicker">{founder.role}</p>
-          <h2>{founder.focus}</h2>
-        </div>
-      </div>
-      <ul className="achievement-list">
-        {founder.achievements.map((achievement) => (
-          <li key={achievement}>{achievement}</li>
-        ))}
-      </ul>
-    </InvestorSection>
-  )
-}
-
-function Ask() {
-  return (
-    <InvestorSection number={8} label="The ask" tone="ink" className="ask-section">
-      <div className="ask-ticket">
-        <p className="kicker">The seed round</p>
-        <h2>₹10 crore. 10% equity.</h2>
-        <p>
-          Build the product. Grow the team. Expand the network. Create the place students
-          check before they go out.
-        </p>
-        <a className="button button--lime" href="#slide-10">
-          Let’s talk
-        </a>
-      </div>
-    </InvestorSection>
-  )
-}
-
-function Projections() {
-  return (
-    <InvestorSection number={9} label="Five-year outlook" tone="paper">
-      <div className="section-intro section-intro--split">
-        <p className="kicker">The five-year view</p>
-        <h2>Start focused. Scale with momentum.</h2>
-        <p className="lede">
-          Revenue scales from early traction to ₹1,650 Cr by Year 5, driven by increasing
-          market penetration and geographic expansion.
-        </p>
-      </div>
-      <div className="projection-grid">
-        <figure>
-          <figcaption>
-            <span>Revenue</span>
-            <strong>₹ crore</strong>
-          </figcaption>
-          <div className="revenue-chart" aria-label="Revenue in crores (INR) by year">
-            <div className="revenue-chart__axis" aria-hidden="true">
-              {[2000, 1500, 1000, 500, 0].map((value) => (
-                <span key={value}>₹{value.toLocaleString('en-IN')} Cr</span>
-              ))}
-            </div>
-            <div className="revenue-chart__plot">
-              {[2000, 1500, 1000, 500].map((value) => (
-                <i key={value} style={{ top: `${100 - (value / 2000) * 100}%` }} />
-              ))}
-              <div className="revenue-chart__bars">
-                {projectionYears.map((item) => (
-                  <div
-                    key={item.year}
-                    className={`revenue-chart__year revenue-chart__year--${item.year}`}
-                  >
-                    <strong className="revenue-chart__value">
-                      {item.revenueCr === 0 ? 'Minimal' : `₹${item.revenueCr} Cr`}
-                    </strong>
-                    <i
-                      className="revenue-chart__bar"
-                      style={{
-                        height: `${Math.max((item.revenueCr / 2000) * 100, 0.5)}%`,
-                      }}
-                      aria-hidden="true"
-                    />
-                    <span>Year {item.year}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="revenue-chart__milestones">
-              {projectionYears.map((item) => (
-                <div key={item.year}>
-                  <strong>Year {item.year}</strong>
-                  <span>{item.outlook}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </figure>
-      </div>
-      <table className="sr-only">
-        <caption>Illustrative Kouponly revenue outlook by year in crores (INR)</caption>
-        <thead>
-          <tr>
-            <th>Year</th>
-            <th>Revenue (crores INR)</th>
-            <th>Outlook</th>
-          </tr>
-        </thead>
-        <tbody>
-          {projectionYears.map((item) => (
-            <tr key={item.year}>
-              <td>{item.year}</td>
-              <td>{item.revenueCr}</td>
-              <td>{item.outlook}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </InvestorSection>
-  )
-}
-
-function ContactCard({ founder }: { founder: Founder }) {
-  const phoneHref = founder.phone.replace(/\s/g, '')
-
-  return (
-    <article className="contact-card">
-      <p className="kicker">{founder.role}</p>
-      <h3>{founder.fullName}</h3>
-      <a href={`mailto:${founder.email}`}>{founder.email}</a>
-      <a href={`tel:${phoneHref}`}>{founder.phone}</a>
-      <a href={founder.linkedin} target="_blank" rel="noopener noreferrer">
-        LinkedIn profile <span aria-hidden="true">↗</span>
-      </a>
-    </article>
-  )
-}
-
-function Contact() {
-  return (
-    <InvestorSection number={10} label="Contact" tone="lime" className="contact-section">
-      <div className="section-intro section-intro--compact">
-        <p className="kicker">The next step</p>
-        <h2>Let’s disrupt the market together</h2>
-        <p className="contact-section__email">
-          General enquiries: <a href="mailto:info@kouponly.in">info@kouponly.in</a>
-        </p>
-      </div>
-      <div className="contact-grid">
-        {founders.map((founder) => (
-          <ContactCard founder={founder} key={founder.id} />
-        ))}
-      </div>
-    </InvestorSection>
-  )
-}
-
-function SiteFooter() {
-  return (
-    <footer className="site-footer">
-      <a href="#slide-1" aria-label="Back to Kouponly overview">
-        <Brand onDark />
-      </a>
-      <p>Investor overview · Management estimates noted throughout.</p>
-      <div className="site-footer__links">
-        <a href="mailto:info@kouponly.in">info@kouponly.in</a>
-        <a href="/support">Support</a>
-        <a href="/delete-account">Delete account</a>
-        <a href="/privacy">Privacy policy</a>
-        <a href="https://kouponly.com" target="_blank" rel="noopener noreferrer">
-          kouponly.com <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-    </footer>
   )
 }
 
@@ -743,256 +284,250 @@ function WaitlistPage() {
   }
 
   return (
-    <div className="waitlist-page life-waitlist">
-      <a className="skip-link" href="#waitlist-form">
-        Skip to waitlist form
-      </a>
-      <header className="waitlist-header">
-        <a className="site-logo" href="/" aria-label="Kouponly home">
-          <Brand />
-        </a>
-        <a className="waitlist-header__back" href="/">
-          Back to Kouponly
-        </a>
-      </header>
-      <main className="waitlist-main">
-        <section className="waitlist-intro" aria-labelledby="waitlist-title">
-          <p className="kicker">Kouponly is coming</p>
-          <h1 id="waitlist-title">Get early access to Kouponly.</h1>
-          <p>
-            Get student-only deals and opportunities when Kouponly launches in your city.
-          </p>
-          <div className="waitlist-count" aria-live="polite">
-            {count !== null && (
-              <>
-                <strong>{count.toLocaleString()}</strong>
-                <span>people have joined the waitlist</span>
-              </>
-            )}
-          </div>
-        </section>
-        <section className="waitlist-card" aria-labelledby="waitlist-form-title">
-          {status === 'success' ? (
-            <div className="waitlist-confirmation" role="status">
-              <h2 id="waitlist-form-title">Congratulations, you're in the waitlist.</h2>
+    <PublicPage path="/waitlist">
+      <div className="waitlist-page life-waitlist">
+        <main className="waitlist-main">
+          <section className="waitlist-intro" aria-labelledby="waitlist-title">
+            <p className="kicker">Kouponly is coming</p>
+            <h1 id="waitlist-title">Get early access to Kouponly.</h1>
+            <p>
+              Get student-only deals and opportunities when Kouponly launches in your
+              city.
+            </p>
+            <div className="waitlist-count" aria-live="polite">
+              {count !== null && (
+                <>
+                  <strong>{count.toLocaleString()}</strong>
+                  <span>people have joined the waitlist</span>
+                </>
+              )}
             </div>
-          ) : (
-            <>
-              <div className="waitlist-card__topline">
-                <span>Early access</span>
+          </section>
+          <section className="waitlist-card" aria-labelledby="waitlist-form-title">
+            {status === 'success' ? (
+              <div className="waitlist-confirmation" role="status">
+                <h2 id="waitlist-form-title">Congratulations, you're in the waitlist.</h2>
               </div>
-              <h2 id="waitlist-form-title">Save your spot.</h2>
-              <p>We’ll let you know when it launches near you.</p>
-              <form id="waitlist-form" className="waitlist-form" onSubmit={handleSubmit}>
-                <div className="waitlist-form__trap" aria-hidden="true">
-                  <label htmlFor="website">Website</label>
-                  <input
-                    id="website"
-                    name="website"
-                    type="text"
-                    tabIndex={-1}
-                    autoComplete="off"
-                  />
+            ) : (
+              <>
+                <div className="waitlist-card__topline">
+                  <span>Early access</span>
                 </div>
-                <label>
-                  Your name
-                  <input
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    minLength={2}
-                    maxLength={100}
-                    required
-                  />
-                </label>
-                <label>
-                  Email address
-                  <input
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    maxLength={254}
-                    required
-                  />
-                </label>
-                <label className="waitlist-form__phone-label">
-                  Mobile number
-                  <span className="waitlist-form__phone-row">
-                    <select
-                      className="country-picker"
-                      aria-label="Country code"
-                      value={selectedCountry.code}
-                      onChange={(event) => {
-                        const country = countries.find(
-                          (item) => item.code === event.target.value,
-                        )
-                        if (country) setSelectedCountry(country)
-                      }}
-                    >
-                      {countries.map((country) => (
-                        <option key={country.code} value={country.code}>
-                          {country.name} ({country.dialCode})
-                        </option>
-                      ))}
-                    </select>
+                <h2 id="waitlist-form-title">Save your spot.</h2>
+                <p>We’ll let you know when it launches near you.</p>
+                <form
+                  id="waitlist-form"
+                  className="waitlist-form"
+                  onSubmit={handleSubmit}
+                >
+                  <div className="waitlist-form__trap" aria-hidden="true">
+                    <label htmlFor="website">Website</label>
                     <input
-                      name="localPhone"
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel-national"
-                      aria-label="Mobile number"
-                      placeholder="98765 43210"
-                      pattern="[0-9 \(\)\-]{6,15}"
-                      value={localPhone}
-                      onChange={(event) => setLocalPhone(event.target.value)}
+                      id="website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </div>
+                  <label>
+                    Your name
+                    <input
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      minLength={2}
+                      maxLength={100}
                       required
                     />
-                  </span>
-                  <small>Choose a country code, then enter your number.</small>
-                </label>
-                <label>
-                  Instagram handle <span className="optional-label">(optional)</span>
-                  <input
-                    name="instagramHandle"
-                    type="text"
-                    autoComplete="off"
-                    placeholder="yourhandle"
-                    maxLength={30}
-                  />
-                  <small>Leave blank if you prefer.</small>
-                </label>
-                <div className="waitlist-form__verification">
-                  <div className="waitlist-form__turnstile" ref={turnstileContainerRef} />
-                  <p className="waitlist-form__verification-status" aria-live="polite">
-                    {turnstileStatus === 'ready'
-                      ? 'Verification complete.'
-                      : turnstileStatus === 'error'
-                        ? 'Verification could not load. Check your connection or privacy blocker.'
-                        : 'Checking verification…'}
+                  </label>
+                  <label>
+                    Email address
+                    <input
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      maxLength={254}
+                      required
+                    />
+                  </label>
+                  <label className="waitlist-form__phone-label">
+                    Mobile number
+                    <span className="waitlist-form__phone-row">
+                      <select
+                        className="country-picker"
+                        aria-label="Country code"
+                        value={selectedCountry.code}
+                        onChange={(event) => {
+                          const country = countries.find(
+                            (item) => item.code === event.target.value,
+                          )
+                          if (country) setSelectedCountry(country)
+                        }}
+                      >
+                        {countries.map((country) => (
+                          <option key={country.code} value={country.code}>
+                            {country.name} ({country.dialCode})
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        name="localPhone"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel-national"
+                        aria-label="Mobile number"
+                        placeholder="98765 43210"
+                        pattern="[0-9 \(\)\-]{6,15}"
+                        value={localPhone}
+                        onChange={(event) => setLocalPhone(event.target.value)}
+                        required
+                      />
+                    </span>
+                    <small>Choose a country code, then enter your number.</small>
+                  </label>
+                  <label>
+                    Instagram handle <span className="optional-label">(optional)</span>
+                    <input
+                      name="instagramHandle"
+                      type="text"
+                      autoComplete="off"
+                      placeholder="yourhandle"
+                      maxLength={30}
+                    />
+                    <small>Leave blank if you prefer.</small>
+                  </label>
+                  <div className="waitlist-form__verification">
+                    <div
+                      className="waitlist-form__turnstile"
+                      ref={turnstileContainerRef}
+                    />
+                    <p className="waitlist-form__verification-status" aria-live="polite">
+                      {turnstileStatus === 'ready'
+                        ? 'Verification complete.'
+                        : turnstileStatus === 'error'
+                          ? 'Verification could not load. Check your connection or privacy blocker.'
+                          : 'Checking verification…'}
+                    </p>
+                    {turnstileStatus === 'error' ? (
+                      <button
+                        className="waitlist-form__verification-retry"
+                        type="button"
+                        onClick={retryVerification}
+                      >
+                        Retry verification
+                      </button>
+                    ) : null}
+                  </div>
+                  <button
+                    className="waitlist-form__submit"
+                    type="submit"
+                    aria-busy={status === 'submitting'}
+                    disabled={status === 'submitting' || turnstileStatus !== 'ready'}
+                  >
+                    {status === 'submitting'
+                      ? 'Joining waitlist…'
+                      : turnstileStatus === 'ready'
+                        ? 'Join the waitlist'
+                        : 'Waiting for verification…'}
+                  </button>
+                  <p className="waitlist-form__notice">
+                    No spam. We’ll only contact you about Kouponly. Read our{' '}
+                    <a href="/privacy">privacy policy</a>.
                   </p>
-                  {turnstileStatus === 'error' ? (
-                    <button
-                      className="waitlist-form__verification-retry"
-                      type="button"
-                      onClick={retryVerification}
+                  <p className="waitlist-form__instagram">
+                    Follow{' '}
+                    <a
+                      href="https://www.instagram.com/kouponly/"
+                      target="_blank"
+                      rel="noreferrer"
                     >
-                      Retry verification
-                    </button>
-                  ) : null}
-                </div>
-                <button
-                  className="waitlist-form__submit"
-                  type="submit"
-                  aria-busy={status === 'submitting'}
-                  disabled={status === 'submitting' || turnstileStatus !== 'ready'}
-                >
-                  {status === 'submitting'
-                    ? 'Joining waitlist…'
-                    : turnstileStatus === 'ready'
-                      ? 'Join the waitlist'
-                      : 'Waiting for verification…'}
-                </button>
-                <p className="waitlist-form__notice">
-                  No spam. We’ll only contact you about Kouponly. Read our{' '}
-                  <a href="/privacy">privacy policy</a>.
-                </p>
-                <p className="waitlist-form__instagram">
-                  Follow{' '}
-                  <a
-                    href="https://www.instagram.com/kouponly/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    @kouponly
-                  </a>{' '}
-                  and{' '}
-                  <a
-                    href="https://www.instagram.com/kouponly.in/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    @kouponly.in
-                  </a>{' '}
-                  on Instagram.
-                </p>
-                {message ? (
-                  <p
-                    className={`waitlist-form__message waitlist-form__message--${status}`}
-                    role={status === 'error' ? 'alert' : 'status'}
-                  >
-                    {message}
+                      @kouponly
+                    </a>{' '}
+                    and{' '}
+                    <a
+                      href="https://www.instagram.com/kouponly.in/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      @kouponly.in
+                    </a>{' '}
+                    on Instagram.
                   </p>
-                ) : null}
-              </form>
-            </>
-          )}
-        </section>
-      </main>
-      <div className="waitlist-terms">
-        <button
-          className="waitlist-terms__toggle"
-          type="button"
-          ref={termsToggleRef}
-          aria-expanded={termsOpen}
-          aria-controls="waitlist-terms-panel"
-          onClick={() => setTermsOpen((open) => !open)}
-        >
-          Giveaway terms &amp; conditions
-        </button>
-        <section
-          id="waitlist-terms-panel"
-          className="waitlist-terms__panel"
-          aria-labelledby="waitlist-terms-title"
-          hidden={!termsOpen}
-        >
-          <div className="waitlist-terms__heading">
-            <h2 id="waitlist-terms-title">Kouponly Giveaway – Terms &amp; Conditions</h2>
-            <button
-              type="button"
-              aria-label="Close terms and conditions"
-              onClick={() => {
-                setTermsOpen(false)
-                termsToggleRef.current?.focus()
-              }}
-            >
-              ×
-            </button>
-          </div>
-          <ol>
-            <li>
-              <strong>Giveaway Period:</strong> The giveaway is valid only for the first
-              month from the official launch date of the Kouponly waitlist.
-            </li>
-            <li>
-              <strong>Minimum Participation Requirement:</strong> The giveaway will only
-              be conducted if the Kouponly waitlist reaches 15,000 registered users within
-              the first month.
-            </li>
-            <li>
-              <strong>Cancellation Condition:</strong> If the waitlist does not reach
-              15,000 registered users by the end of the first month, the giveaway will be
-              automatically cancelled and declared invalid.
-            </li>
-            <li>
-              <strong>No Extension:</strong> Registrations received after the first-month
-              deadline will not count towards the giveaway target. The giveaway will not
-              be extended beyond the specified period.
-            </li>
-            <li>
-              <strong>Prize Distribution:</strong> Prizes will only be awarded if the
-              minimum participation requirement is met within the specified timeframe.
-            </li>
-          </ol>
-        </section>
+                  {message ? (
+                    <p
+                      className={`waitlist-form__message waitlist-form__message--${status}`}
+                      role={status === 'error' ? 'alert' : 'status'}
+                    >
+                      {message}
+                    </p>
+                  ) : null}
+                </form>
+              </>
+            )}
+          </section>
+        </main>
+        <div className="waitlist-terms">
+          <button
+            className="waitlist-terms__toggle"
+            type="button"
+            ref={termsToggleRef}
+            aria-expanded={termsOpen}
+            aria-controls="waitlist-terms-panel"
+            onClick={() => setTermsOpen((open) => !open)}
+          >
+            Giveaway terms &amp; conditions
+          </button>
+          <section
+            id="waitlist-terms-panel"
+            className="waitlist-terms__panel"
+            aria-labelledby="waitlist-terms-title"
+            hidden={!termsOpen}
+          >
+            <div className="waitlist-terms__heading">
+              <h2 id="waitlist-terms-title">
+                Kouponly Giveaway – Terms &amp; Conditions
+              </h2>
+              <button
+                type="button"
+                aria-label="Close terms and conditions"
+                onClick={() => {
+                  setTermsOpen(false)
+                  termsToggleRef.current?.focus()
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <ol>
+              <li>
+                <strong>Giveaway Period:</strong> The giveaway is valid only for the first
+                month from the official launch date of the Kouponly waitlist.
+              </li>
+              <li>
+                <strong>Minimum Participation Requirement:</strong> The giveaway will only
+                be conducted if the Kouponly waitlist reaches 15,000 registered users
+                within the first month.
+              </li>
+              <li>
+                <strong>Cancellation Condition:</strong> If the waitlist does not reach
+                15,000 registered users by the end of the first month, the giveaway will
+                be automatically cancelled and declared invalid.
+              </li>
+              <li>
+                <strong>No Extension:</strong> Registrations received after the
+                first-month deadline will not count towards the giveaway target. The
+                giveaway will not be extended beyond the specified period.
+              </li>
+              <li>
+                <strong>Prize Distribution:</strong> Prizes will only be awarded if the
+                minimum participation requirement is met within the specified timeframe.
+              </li>
+            </ol>
+          </section>
+        </div>
       </div>
-      <footer className="waitlist-footer">
-        <span>kouponly</span>
-        <span className="waitlist-footer__links">
-          <a href="/privacy">Privacy policy</a>
-          <a href="mailto:info@kouponly.in">info@kouponly.in</a>
-        </span>
-      </footer>
-    </div>
+    </PublicPage>
   )
 }
 
@@ -1242,100 +777,6 @@ function DeleteAccountPage() {
         </main>
       </div>
     </PublicPage>
-  )
-}
-
-function InvestorsPage() {
-  const [activeSection] = useState('slide-1')
-  return (
-    <div className="investor-page">
-      <SiteHeader activeSection={activeSection} items={investorNavigation} />
-      <main>
-        <Intro />
-        <Problem />
-        <Solution />
-        <Market />
-        <Verification />
-        <FounderProfile founder={founders[0]} number={6} />
-        <Ask />
-        <Projections />
-        <FounderProfile founder={founders[1]} number={9} />
-        <Contact />
-      </main>
-      <SiteFooter />
-    </div>
-  )
-}
-
-function FoundersPage() {
-  return (
-    <div className="redesign-home">
-      <a className="skip-link" href="#founders-content">
-        Skip to founders
-      </a>
-      <header className="redesign-header">
-        <a className="redesign-header__logo" href="/" aria-label="Kouponly home">
-          <Brand />
-        </a>
-        <a className="redesign-header__cta" href="/download">
-          Get the app
-        </a>
-      </header>
-
-      <main id="founders-content">
-        <section
-          id="founders"
-          className="redesign-section redesign-founders"
-          aria-labelledby="founders-title"
-        >
-          <div className="redesign-founders__inner">
-            <p className="redesign-section__label">Meet the founders</p>
-            <h1 id="founders-title" className="founders-page-title">
-              The people behind Kouponly.
-            </h1>
-            <div className="redesign-founders__grid">
-              {founders.map((founder) => (
-                <article key={founder.id} className="redesign-founder-card">
-                  <div className="redesign-founder-card__image">
-                    <img
-                      src={`/deck-assets/supplied/${founder.id}.webp`}
-                      alt={founder.name}
-                    />
-                  </div>
-                  <div className="redesign-founder-card__body">
-                    <p>{founder.role}</p>
-                    <h3>{founder.fullName}</h3>
-                    <span>{founder.focus}</span>
-                    <a
-                      className="redesign-founder-card__linkedin"
-                      href={founder.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      LinkedIn
-                    </a>
-                    <ul className="redesign-founder-card__achievements">
-                      {founder.achievements.map((achievement) => (
-                        <li key={achievement}>{achievement}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="redesign-footer">
-        <a href="/" aria-label="Kouponly home">
-          <Brand />
-        </a>
-        <a className="redesign-footer__cta" href="/download">
-          Get the app
-        </a>
-      </footer>
-    </div>
   )
 }
 
@@ -1612,100 +1053,6 @@ function AdminPage() {
   )
 }
 
-function useSectionNavigation() {
-  const [activeSection, setActiveSection] = useState('slide-1')
-
-  useEffect(() => {
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>('.investor-section'),
-    )
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    const revealObserver =
-      'IntersectionObserver' in window && !reducedMotion
-        ? new IntersectionObserver(
-            (entries) => {
-              entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                  entry.target.classList.add('is-visible')
-                  revealObserver?.unobserve(entry.target)
-                }
-              })
-            },
-            { rootMargin: '0px 0px -12% 0px', threshold: 0.08 },
-          )
-        : null
-
-    sections.forEach((section) => {
-      if (revealObserver) revealObserver.observe(section)
-      else section.classList.add('is-visible')
-    })
-
-    let frame = 0
-    const updateActiveSection = () => {
-      frame = 0
-      const marker = Math.min(180, window.innerHeight * 0.28)
-      const active =
-        sections.find((section) => {
-          const rect = section.getBoundingClientRect()
-          return rect.top <= marker && rect.bottom > marker
-        }) ?? sections[0]
-
-      if (!active) return
-      setActiveSection(active.id)
-      if (window.location.hash !== `#${active.id}`) {
-        window.history.replaceState(null, '', `#${active.id}`)
-      }
-    }
-
-    const queueUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(updateActiveSection)
-    }
-
-    const scrollToHash = (hash: string, behavior: ScrollBehavior) => {
-      if (!/^#slide-\d+$/.test(hash)) return
-      const target = document.querySelector<HTMLElement>(hash)
-      target?.scrollIntoView({ behavior, block: 'start' })
-    }
-
-    const handleInternalLink = (event: MouseEvent) => {
-      const target = event.target
-      if (!(target instanceof Element)) return
-      const anchor = target.closest<HTMLAnchorElement>('a[href^="#slide-"]')
-      if (!anchor) return
-      event.preventDefault()
-      const hash = anchor.hash
-      window.history.replaceState(null, '', hash)
-      scrollToHash(hash, reducedMotion ? 'auto' : 'smooth')
-    }
-
-    const handleHashChange = () =>
-      scrollToHash(window.location.hash, reducedMotion ? 'auto' : 'smooth')
-
-    document.addEventListener('click', handleInternalLink)
-    window.addEventListener('scroll', queueUpdate, { passive: true })
-    window.addEventListener('resize', queueUpdate)
-    window.addEventListener('hashchange', handleHashChange)
-
-    const initialFrame = window.requestAnimationFrame(() => {
-      if (window.location.hash) scrollToHash(window.location.hash, 'auto')
-      updateActiveSection()
-    })
-
-    return () => {
-      revealObserver?.disconnect()
-      document.removeEventListener('click', handleInternalLink)
-      window.removeEventListener('scroll', queueUpdate)
-      window.removeEventListener('resize', queueUpdate)
-      window.removeEventListener('hashchange', handleHashChange)
-      window.cancelAnimationFrame(initialFrame)
-      if (frame) window.cancelAnimationFrame(frame)
-    }
-  }, [])
-
-  return activeSection
-}
-
 export default function App({
   pathname = typeof window === 'undefined' ? '/' : window.location.pathname,
 }: { pathname?: string } = {}) {
@@ -1736,12 +1083,9 @@ export default function App({
       document.querySelector(selector)?.setAttribute('content', content)
     })
   }, [pathname])
-  if (pathname === '/investors' || pathname === '/investors/') {
-    return <InvestorsPage />
-  }
-
   const path = pathname.replace(/\/$/, '')
-  if (path === '/investment') return <PublicInvestorPage />
+  if (isGuidePath(path)) return <SeoGuidePage path={path} />
+  if (path === '/investment' || path === '/investors') return <PublicInvestorPage />
   if (path === '/students') return <StudentsPage />
   if (path === '/brands' || path === '/for-businesses') return <BusinessPage />
   if (path === '/community' || path === '/blog') return <CommunityPage />

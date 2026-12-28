@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { navigation } from './lifestyle-shell'
-import { whatsappCommunity } from './community-link'
 import { founders } from './content'
 import {
   contactEmail,
@@ -17,12 +16,15 @@ import './homepage-motion.css'
 import './desktop-buttons.css'
 import './site-refinements.css'
 import './mobile-polish.css'
-import { partnerShowcase } from './partner-showcase'
+import './conversion-polish.css'
+import './investor-page.css'
+import './mobile-navigation-polish.css'
+import './seo-guides.css'
+import { getGuide, guidePaths, isGuidePath, type GuidePath } from './seo-guides'
+import { SocialIcons } from './SocialIcons'
 import { ReferenceHome } from './ReferenceHome'
 import { faqs } from './home-faq'
 
-const instagram = 'https://www.instagram.com/kouponly/'
-const instagramIndia = 'https://www.instagram.com/kouponly.in/'
 const events = [
   {
     name: 'app',
@@ -160,6 +162,16 @@ export function SiteHeader({ path }: { path: string }) {
               {item.label}
             </a>
           ))}
+          <a
+            className="kp-mobile-ambassador-link"
+            href="/careers#ambassador-apply"
+            onClick={() => {
+              setOpen(false)
+              track('ambassador_apply_click')
+            }}
+          >
+            Apply as a campus ambassador
+          </a>
           <div className="pb-mobile-actions">
             <a
               className="pb-nav-cta pb-nav-partner"
@@ -198,19 +210,7 @@ export function SiteHeader({ path }: { path: string }) {
   )
 }
 function SocialLinks() {
-  return (
-    <div className="kp-social-links">
-      <Link href={whatsappCommunity} variant="outline" event="whatsapp_click">
-        Join the WhatsApp community
-      </Link>
-      <Link href={instagram} variant="outline" event="instagram_main_click">
-        @kouponly
-      </Link>
-      <Link href={instagramIndia} variant="outline" event="instagram_india_click">
-        @kouponly.in
-      </Link>
-    </div>
-  )
+  return <SocialIcons />
 }
 export function SiteFooter() {
   const footerRef = useRef<HTMLElement>(null)
@@ -239,7 +239,7 @@ export function SiteFooter() {
     <footer className="kp-footer" ref={footerRef}>
       <div className="kp-container">
         <div className="kp-footer-main">
-          <div>
+          <div className="kp-footer-brand">
             <a href="/" className="kp-logo" aria-label="Kouponly home">
               <img
                 src="/kouponly-wordmark.webp"
@@ -259,12 +259,14 @@ export function SiteFooter() {
                   {label}
                 </a>
               ))}
+            <a href="/student-discounts">Student discounts</a>
+            <a href="/student-marketing">Student marketing</a>
             <a href="/download" onClick={() => track('download_click')}>
               Get the app
             </a>
           </div>
           <div className="kp-footer-links">
-            <strong>Company</strong>
+            <strong>Navigation</strong>
             <a href="/founders">Founders</a>
             <a href="/investment">Investors</a>
             <a href="/careers">Careers</a>
@@ -276,35 +278,12 @@ export function SiteFooter() {
               Partner with us
             </a>
           </div>
-          <div className="kp-footer-links">
+          <div className="kp-footer-links kp-footer-connect">
             <strong>Connect</strong>
             <a href={`mailto:${contactEmail}`} onClick={() => track('email_click')}>
               {contactEmail}
             </a>
-            <a
-              href={instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => track('instagram_main_click')}
-            >
-              Instagram @kouponly
-            </a>
-            <a
-              href={instagramIndia}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => track('instagram_india_click')}
-            >
-              Instagram @kouponly.in
-            </a>
-            <a
-              href={whatsappCommunity}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => track('whatsapp_click')}
-            >
-              WhatsApp community
-            </a>
+            <SocialIcons />
           </div>
         </div>
         <details id="footer-faq" className="pb-footer-faq">
@@ -522,6 +501,10 @@ export function StudentsPage() {
         <h2>Save, Earn and Grow.</h2>
         <Pillars detailed />
       </Section>
+      <GuideLinks
+        heading="Explore student discounts"
+        paths={guidePaths.filter((path) => getGuide(path).audience === 'student')}
+      />
       <FAQ
         items={[
           [
@@ -844,7 +827,10 @@ export function BusinessPage() {
             <h1>
               Reach <span>Students.</span>
             </h1>
-            <p className="kp-lead">Introduce your brand to students across India.</p>
+            <p className="kp-lead">
+              List your business on Kouponly and introduce your brand to students across
+              India.
+            </p>
           </div>
           <EventPhoto index={0} eager />
         </Section>
@@ -861,34 +847,20 @@ export function BusinessPage() {
             <EnquiryForm kind="vendor" />
           </div>
         </Section>
-        <Section id="partners" className="kp-partnership-logos">
-          <h2>A few of our partners</h2>
-          <div className="kp-vendor-logo-grid">
-            {partnerShowcase.map((brand) => (
-              <figure key={brand.name} className="kp-vendor-entry">
-                <div
-                  className={`kp-vendor-circle${brand.fullBleed ? ' kp-vendor-full' : ''}`}
-                >
-                  <img
-                    src={brand.image}
-                    alt=""
-                    loading="lazy"
-                    width="160"
-                    height="160"
-                    decoding="async"
-                  />
-                </div>
-                <figcaption>{brand.name}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </Section>
       </div>
+      <GuideLinks
+        heading="Resources for businesses"
+        paths={guidePaths.filter((path) => getGuide(path).audience === 'business')}
+      />
       <FAQ
         items={[
           [
             'What kinds of businesses can apply?',
             'Any business, regardless of category, can apply to become a Kouponly vendor.',
+          ],
+          [
+            'How can my business reach college students?',
+            'List your offers on Kouponly so students can discover your business in the app.',
           ],
           [
             'Do offers need to be exclusive?',
@@ -947,6 +919,32 @@ export function AboutPage() {
   )
 }
 export function CareersPage() {
+  useEffect(() => {
+    // On client-rendered navigation, the browser may try to resolve the fragment
+    // before React has mounted the form. Scroll after it is in the document.
+    let frame = 0
+    let nextFrame = 0
+    const scrollToApplication = () => {
+      cancelAnimationFrame(frame)
+      cancelAnimationFrame(nextFrame)
+      if (window.location.hash !== '#ambassador-apply') return
+      frame = requestAnimationFrame(() => {
+        nextFrame = requestAnimationFrame(() => {
+          const section = document.getElementById('ambassador-apply')
+          if (!section) return
+          document.getElementById('ambassador-form-title')?.focus({ preventScroll: true })
+          section.scrollIntoView?.({ block: 'start', behavior: 'instant' })
+        })
+      })
+    }
+    scrollToApplication()
+    window.addEventListener('hashchange', scrollToApplication)
+    return () => {
+      cancelAnimationFrame(frame)
+      cancelAnimationFrame(nextFrame)
+      window.removeEventListener('hashchange', scrollToApplication)
+    }
+  }, [])
   return (
     <Shell path="/careers">
       <Section className="kp-page-hero kp-careers-hero">
@@ -1000,7 +998,9 @@ export function CareersPage() {
       <Section id="ambassador-apply" className="kp-soft">
         <div className="kp-form-layout">
           <div>
-            <h2>Apply to be a Campus Ambassador.</h2>
+            <h2 id="ambassador-form-title" tabIndex={-1}>
+              Apply to be a Campus Ambassador.
+            </h2>
             <p>
               Tell us about your campus and why you want to join. Our team will review
               your application and get in touch.
@@ -1064,6 +1064,15 @@ export function ContactPage() {
             </Link>
           </article>
         </div>
+        <div className="kp-contact-grid kp-contact-office">
+          <article>
+            <h2>Our office</h2>
+            <address>
+              1st Floor, C&amp;A Building, Vallathol Junction, Edappally–Pukkattupady
+              Road, Thrikkakara P.O., Kakkanad, Kochi, Kerala 682021, India.
+            </address>
+          </article>
+        </div>
         <SocialLinks />
       </Section>
     </Shell>
@@ -1081,67 +1090,282 @@ export function NotFound() {
   )
 }
 
+const investorMilestones = [
+  { value: '1,100+', label: 'Pre-launch waitlist sign-ups' },
+  { value: '50+', label: 'Business agreements signed' },
+  { value: '100+', label: 'Early beta app users' },
+  { value: '100+', label: 'Discounts secured' },
+]
+
+const investorFounderProfiles = [
+  {
+    id: 'neil',
+    name: 'Neil Jose Pillard',
+    role: 'Founder & CEO',
+    focus: 'Growth & business development',
+    description:
+      'Helped take ClassMate from prototype to commercial launch in Qatar, with experience building student communities, brand partnerships and operating teams.',
+  },
+  {
+    id: 'aazam',
+    name: 'Aazam Thakur',
+    role: 'Co-founder & CTO',
+    focus: 'Product & engineering',
+    description:
+      'Full-stack product engineer with experience in open-source infrastructure, data engineering and applied AI research, including Google Summer of Code and Airbyte.',
+  },
+]
+
 export function PublicInvestorPage() {
+  const enquiryLink = `mailto:${contactEmail}?subject=Kouponly%20investor%20enquiry`
   return (
     <Shell path="/investment">
-      <Section className="kp-page-hero pb-inner-hero">
-        <h1>
-          Invest in the <span>student economy.</span>
-        </h1>
-        <p className="kp-lead">
-          Kouponly is an Indian student technology startup connecting students with
-          businesses through meaningful discounts, experiences and opportunities.
-        </p>
-        <div className="kp-actions">
-          <Link href={`mailto:${contactEmail}?subject=Kouponly%20investor%20enquiry`}>
-            Investor enquiries
-          </Link>
-          <Link href="/founders" variant="outline">
-            Meet our founders
+      <Section className="kp-page-hero kp-investor-hero">
+        <div className="kp-investor-intro">
+          <p className="kp-eyebrow">For investors</p>
+          <h1>
+            Building for India's <span>student economy.</span>
+          </h1>
+          <p className="kp-lead">
+            Kouponly connects students with businesses through everyday savings,
+            real-world experiences and opportunities. We're building a student-first
+            platform in India.
+          </p>
+          <Link href={enquiryLink} event="email_click">
+            Contact our team
           </Link>
         </div>
+        <EventPhoto index={0} eager caption />
       </Section>
-      <Section>
-        <h2>What we’re building</h2>
-        <div className="kp-steps kp-business-benefits">
+
+      <Section className="kp-investor-traction">
+        <div className="kp-investor-section-heading">
+          <h2>Early traction.</h2>
+          <p>Launch milestones · September–December 2026</p>
+        </div>
+        <dl className="kp-investor-metrics">
+          {investorMilestones.map(({ value, label }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="kp-investor-note">
+          Historical company-reported milestones, not live or monthly active-user figures.
+        </p>
+      </Section>
+
+      <Section className="kp-investor-market">
+        <div className="kp-investor-market-copy">
+          <h2>A student market with room to grow.</h2>
+          <p>
+            Student life is fragmented across places to shop, communities to join and
+            opportunities to discover. We believe a dedicated platform can make it easier
+            for students and businesses to connect.
+          </p>
+          <a
+            className="kp-investor-source"
+            href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2282525&lang=2&reg=48"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Source: Ministry of Education, AISHE 2023–24
+          </a>
+        </div>
+        <div className="kp-investor-market-number">
+          <strong>45M</strong>
+          <p>Students enrolled in higher education in India in 2023–24.</p>
+        </div>
+      </Section>
+
+      <Section className="kp-investor-product">
+        <h2>One platform, built around students.</h2>
+        <div className="kp-investor-pillars">
           <article>
             <h3>Save</h3>
+            <p className="kp-investor-stage">Available now</p>
             <p>
-              Student discounts at participating businesses are available in the Kouponly
-              app today.
+              Meaningful discounts from participating businesses, all in the Kouponly app.
             </p>
           </article>
           <article>
             <h3>Earn</h3>
-            <p>
-              We plan to introduce creative brand campaigns and paid challenges for
-              students.
-            </p>
+            <p className="kp-investor-stage">In development</p>
+            <p>Creative campaigns and paid opportunities for eligible students.</p>
           </article>
           <article>
             <h3>Grow</h3>
+            <p className="kp-investor-stage">Community events and future opportunities</p>
             <p>
-              Our vision includes student events, experiences and opportunities to build
-              skills and connections.
+              Experiences, connections and opportunities that help students move forward.
             </p>
           </article>
         </div>
+        <Link href="/students" variant="outline">
+          Explore Kouponly
+        </Link>
       </Section>
-      <Section>
-        <h2>Our founders</h2>
-        <p>
-          Neil Jose Pillard, Founder &amp; CEO, and Aazam Thakur, Co-founder &amp; CTO,
-          lead Kouponly.
-        </p>
-        <div className="kp-actions">
-          <Link href="/founders" variant="outline">
-            Meet Neil and Aazam
-          </Link>
-          <Link href="/brands" variant="outline">
-            Business partnerships
+
+      <Section className="kp-investor-founders">
+        <h2>Meet the founders.</h2>
+        <div className="kp-investor-founder-grid">
+          {investorFounderProfiles.map((founder) => (
+            <article key={founder.id}>
+              <img
+                src={`/lifestyle/founders/${founder.id}.webp`}
+                alt={founder.name}
+                width="640"
+                height="640"
+                loading="lazy"
+                decoding="async"
+              />
+              <div>
+                <h3>{founder.name}</h3>
+                <p className="kp-investor-role">{founder.role}</p>
+                <p className="kp-investor-focus">{founder.focus}</p>
+                <p>{founder.description}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <Link href="/founders" variant="outline">
+          Meet our team
+        </Link>
+      </Section>
+
+      <Section id="investor-contact" className="kp-investor-contact">
+        <div>
+          <h2>Let's talk.</h2>
+          <p>
+            For investor enquiries, company information or a conversation with our
+            founders, email our team directly.
+          </p>
+          <Link href={enquiryLink} event="email_click">
+            {contactEmail}
           </Link>
         </div>
+        <div className="kp-investor-office">
+          <h3>Our office</h3>
+          <address>
+            1st Floor, C&amp;A Building, Vallathol Junction, Edappally–Pukkattupady Road,
+            Thrikkakara P.O., Kakkanad, Kochi, Kerala 682021, India.
+          </address>
+        </div>
       </Section>
+    </Shell>
+  )
+}
+
+function GuideLinks({
+  heading,
+  paths,
+}: {
+  heading: string
+  paths: readonly GuidePath[]
+}) {
+  return (
+    <Section className="kp-guide-related">
+      <h2>{heading}</h2>
+      <div className="kp-guide-links">
+        {paths.map((path) => (
+          <a key={path} href={path}>
+            {getGuide(path).label}
+          </a>
+        ))}
+      </div>
+    </Section>
+  )
+}
+
+export function SeoGuidePage({ path }: { path: GuidePath }) {
+  const guide = getGuide(path)
+  const business = guide.audience === 'business'
+  const parent = business ? '/brands' : '/students'
+  return (
+    <Shell path={path}>
+      <div className="kp-guide">
+        <Section className="kp-guide-hero">
+          <nav className="kp-guide-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href={parent}>{business ? 'For Businesses' : 'For Students'}</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{guide.label}</span>
+          </nav>
+          <div
+            className={
+              guide.photo ? 'kp-guide-intro kp-guide-intro--photo' : 'kp-guide-intro'
+            }
+          >
+            <div>
+              <h1>{guide.heading}</h1>
+              <p className="kp-lead">{guide.intro}</p>
+              {business ? (
+                <Link href="/brands#apply" event="vendor_apply_click">
+                  Apply to become a vendor
+                </Link>
+              ) : (
+                <Download>Find offers in the app</Download>
+              )}
+            </div>
+            {guide.photo && (
+              <figure>
+                <img
+                  src={`/lifestyle/community/${guide.photo.name}-1280.webp`}
+                  srcSet={`/lifestyle/community/${guide.photo.name}-640.webp 640w, /lifestyle/community/${guide.photo.name}-1280.webp 1280w`}
+                  sizes="(max-width: 760px) 92vw, 45vw"
+                  width="1280"
+                  height="720"
+                  alt={guide.photo.alt}
+                  decoding="async"
+                />
+                <figcaption>{guide.photo.caption}</figcaption>
+              </figure>
+            )}
+          </div>
+        </Section>
+        <Section className="kp-guide-body">
+          <div className="kp-guide-article">
+            {guide.sections.map((section) => (
+              <section key={section.heading}>
+                <h2>{section.heading}</h2>
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+                {section.points && (
+                  <ul>
+                    {section.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+          </div>
+          <aside className="kp-guide-action">
+            <h2>{business ? 'List your business.' : 'Find your next deal.'}</h2>
+            <p>
+              {business
+                ? 'Share your business details with our team.'
+                : 'See current offers, locations and conditions in Kouponly.'}
+            </p>
+            {business ? (
+              <Link href="/brands#apply" event="vendor_apply_click">
+                Become a vendor
+              </Link>
+            ) : (
+              <Download />
+            )}
+            {business && <a href={`mailto:${contactEmail}`}>{contactEmail}</a>}
+          </aside>
+        </Section>
+        <FAQ items={guide.questions.map(([q, a]) => [q, a])} />
+        <GuideLinks
+          heading="More from Kouponly"
+          paths={guide.related.filter(isGuidePath)}
+        />
+      </div>
     </Shell>
   )
 }

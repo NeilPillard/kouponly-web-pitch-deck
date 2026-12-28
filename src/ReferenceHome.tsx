@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { partnerShowcase } from './partner-showcase'
-import { whatsappCommunity } from './community-link'
+import { SocialIcons } from './SocialIcons'
 import { track } from './lib/enquiry'
 
 const storeLinks = [
@@ -35,6 +35,7 @@ function StoreBadges() {
           }
         >
           <img
+            loading="eager"
             src={`/lifestyle/preview/${file}.${file === 'app-store' ? 'svg' : 'png'}`}
             alt={label}
             width={file === 'app-store' ? 120 : 564}
@@ -137,20 +138,26 @@ function Partners() {
         className="pb-pause pb-logo-pause"
         type="button"
         aria-pressed={paused}
+        aria-label={paused ? 'Resume partner logos' : 'Pause partner logos'}
         onClick={() => setPaused((p) => !p)}
       >
-        {paused ? 'Play logos' : 'Pause logos'}
+        <span aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>
       </button>
-      <div className="kp-partner-actions">
-        <a className="pb-inline-link" href="/brands#partners">
-          View partners
-        </a>
+      <div className="kp-partner-actions kp-partner-actions--desktop">
         <a
           className="pb-inline-link"
           href="/brands#apply"
           onClick={() => track('vendor_apply_click')}
         >
           Become a Partner
+        </a>
+      </div>
+      <div className="kp-partner-actions kp-partner-actions--mobile">
+        <a className="pb-inline-link" href="/brands">
+          For Businesses
+        </a>
+        <a className="pb-inline-link" href="/students">
+          For Students
         </a>
       </div>
     </section>
@@ -220,6 +227,7 @@ function Walkthrough() {
         How it <span>works</span>
       </h2>
       <div className="pb-walk-grid">
+        <div className="pb-walk-ribbon" aria-hidden="true" />
         <div className="pb-walk-sticky">
           <Phone
             screen={steps[active]?.[2] ?? 'home'}
@@ -259,8 +267,8 @@ export function ReferenceHome() {
           <span className="pb-hero-line">super app.</span>{' '}
         </h1>
         <p className="pb-intro">
-          Discover exclusive student discounts at local restaurants, cafés, gyms and more.
-          Download Kouponly for free.
+          From post-class coffee to weekend plans, make your student budget go further.
+          Exclusive student discounts, all in one place.
         </p>
         <StoreBadges />
       </section>
@@ -270,63 +278,20 @@ export function ReferenceHome() {
       </div>
       <Walkthrough />
       <section className="pb-download pb-section" id="contact">
-        <h2 className="pb-heading">
-          Download
-          <br />
-          <span>the app</span>
-        </h2>
-        <p className="pb-intro">Start saving today. Available on iOS and Android.</p>
-        <div className="pb-download-options">
-          <StoreBadges />
-          <div className="pb-download-qr pb-desktop-only">
-            <a
-              href="/download"
-              aria-label="Open Kouponly download page"
-              onClick={() => track('download_click')}
-            >
-              <img
-                src="/lifestyle/download-qr.png"
-                width="100"
-                height="100"
-                loading="lazy"
-                alt="QR code for kouponly.in/download"
-              />
-            </a>
-            <span>Scan to download</span>
+        <div className="kp-download-social">
+          <div className="kp-download-block">
+            <h2 className="pb-heading">
+              Download <span>the app.</span>
+            </h2>
+            <div className="pb-download-options">
+              <StoreBadges />
+            </div>
           </div>
-        </div>
-        <div className="pb-community-copy kp-home-social" id="why">
-          <h3>Follow Kouponly.</h3>
-          <p>New offers, campus events and app updates. Stay in the loop.</p>
-          <div className="pb-community-links">
-            <a
-              href="https://www.instagram.com/kouponly/"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => track('instagram_main_click')}
-            >
-              Instagram · @kouponly
-            </a>
-            <a
-              href="https://www.instagram.com/kouponly.in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => track('instagram_india_click')}
-            >
-              Instagram · @kouponly.in
-            </a>
-            <a
-              href={whatsappCommunity}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => track('whatsapp_click')}
-            >
-              Join the WhatsApp community
-            </a>
-          </div>
-          <div className="pb-community-secondary">
-            <a href="/community">Explore our community</a>
-            <a href="/events">Upcoming events</a>
+          <div className="kp-follow-block" id="why">
+            <h2 className="pb-heading">
+              Follow <span>Kouponly.</span>
+            </h2>
+            <SocialIcons />
           </div>
         </div>
         <div className="pb-polaroids">

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { guidePaths } from '../src/seo-guides'
 
 const routes = [
   '/',
@@ -15,6 +16,7 @@ const routes = [
   '/privacy',
   '/terms',
   '/delete-account',
+  ...guidePaths,
 ]
 test('all public pages are accessible and responsive', async ({ page }) => {
   test.setTimeout(120_000)
@@ -57,13 +59,13 @@ test('navigation and eligibility', async ({ page }) => {
   await expect(
     page
       .locator('main .kp-community-hero')
-      .getByRole('link', { name: '@kouponly', exact: true }),
+      .getByRole('link', { name: 'Instagram', exact: true }),
   ).toHaveAttribute('href', 'https://www.instagram.com/kouponly/')
   await expect(
     page
       .locator('main .kp-community-hero')
-      .getByRole('link', { name: '@kouponly.in', exact: true }),
-  ).toHaveAttribute('href', 'https://www.instagram.com/kouponly.in/')
+      .getByRole('link', { name: 'LinkedIn', exact: true }),
+  ).toHaveAttribute('href', 'https://www.linkedin.com/company/kouponly')
   await expect(
     page
       .locator('main .kp-community-hero')
@@ -259,6 +261,13 @@ test('interior page positioning and footer links remain unobstructed', async ({
     )
   }
 
+  await page.goto('/contact')
+  const office = (await page.locator('.kp-contact-office').boundingBox())!
+  const socials = (await page
+    .locator('.kp-contact-options .kp-social-icons')
+    .boundingBox())!
+  expect(socials.y - office.y - office.height).toBeGreaterThanOrEqual(23)
+
   await page.goto('/privacy')
   for (const section of await page.locator('.privacy-content section').all())
     await expect(section.locator('h2')).toHaveCount(1)
@@ -285,4 +294,245 @@ test('mobile vendors see the application first and download badges are centered'
     expect(Math.abs(group!.x + group!.width / 2 - width / 2)).toBeLessThan(2)
   }
   await expect(badges.getByRole('link')).toHaveCount(2)
+})
+
+test('conversion links and mobile partner controls stay aligned', async ({ page }) => {
+  await page.goto('/')
+  const width = page.viewportSize()!.width
+  const download = page.locator('.kp-download-block')
+  const follow = page.locator('.kp-follow-block')
+  const storeLinks = download.locator('.pb-stores a')
+  const firstStore = (await storeLinks.nth(0).boundingBox())!
+  const secondStore = (await storeLinks.nth(1).boundingBox())!
+  expect(Math.abs(firstStore.y - secondStore.y)).toBeLessThan(2)
+  await expect(follow.getByRole('link')).toHaveCount(3)
+  if (width <= 900) {
+    await expect(page.locator('.kp-partner-actions--mobile')).toBeVisible()
+    await expect(page.locator('.kp-partner-actions--desktop')).toBeHidden()
+    await expect(page.locator('.pb-logo-pause')).toBeHidden()
+    await expect(page.locator('.pb-polaroids')).toBeHidden()
+    const logo = (await page.locator('header .kp-logo').boundingBox())!
+    const install = (await page
+      .locator('header .pb-header-actions .pb-nav-app')
+      .boundingBox())!
+    const menu = (await page.locator('header .kp-menu').boundingBox())!
+    expect(logo.x + logo.width).toBeLessThanOrEqual(install.x)
+    expect(install.x + install.width).toBeLessThanOrEqual(menu.x)
+    expect(
+      Math.abs(install.y + install.height / 2 - menu.y - menu.height / 2),
+    ).toBeLessThan(2)
+    expect(menu.x + menu.width).toBeLessThanOrEqual(width)
+  } else {
+    const a = (await download.boundingBox())!
+    const b = (await follow.boundingBox())!
+    expect(Math.abs(a.y - b.y)).toBeLessThan(2)
+    expect(a.x).toBeLessThan(b.x)
+  }
+  await page.goto('/brands')
+  await expect(page.locator('.kp-vendor-entry')).toHaveCount(0)
+})
+
+test('ambassador links land at the application form', async ({ page }) => {
+  await page.goto('/students')
+  await page
+    .locator('main')
+    .getByRole('link', { name: 'Apply to be an ambassador' })
+    .click()
+  await expect(page).toHaveURL(/\/careers#ambassador-apply$/)
+  await expect(page.locator('#ambassador-form-title')).toBeFocused()
+  await expect(page.locator('#ambassador-apply').getByLabel('Your name')).toBeInViewport()
+  if (page.viewportSize()!.width <= 1100) {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Menu' }).click()
+    await page.getByRole('link', { name: 'Apply as a campus ambassador' }).click()
+    await expect(page).toHaveURL(/\/careers#ambassador-apply$/)
+    await expect(page.locator('#ambassador-form-title')).toBeFocused()
+    await expect(
+      page.locator('#ambassador-apply').getByLabel('Your name'),
+    ).toBeInViewport()
+  }
+})
+
+test('shared mobile header, compact footer and immediately visible store badges', async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  const width = page.viewportSize()!.width
+  test.skip(width > 1100, 'Mobile and tablet navigation only')
+  await page.goto('/')
+  for (const badge of await page
+    .locator('.pb-stores, .pb-stores img, .pb-stores a')
+    .all()) {
+    await expect(badge).toHaveCSS('animation-name', 'none')
+    await expect(badge).toHaveCSS('opacity', '1')
+  }
+  const selectors = [
+    'header .kp-logo',
+    'header .pb-header-actions .pb-nav-app',
+    'header .kp-menu',
+  ]
+  const baseline = await Promise.all(
+    selectors.map((selector) => page.locator(selector).boundingBox()),
+  )
+  for (const route of [...routes, '/waitlist', '/not-found']) {
+    await page.goto(route)
+    await page.evaluate(() => document.fonts.ready.then(() => undefined))
+    for (const [i, selector] of selectors.entries()) {
+      const box = (await page.locator(selector).boundingBox())!
+      expect(Math.abs(box.x - baseline[i]!.x), route + selector).toBeLessThan(2)
+      expect(Math.abs(box.width - baseline[i]!.width), route + selector).toBeLessThan(2)
+    }
+    const footer = page.getByRole('contentinfo')
+    await expect(footer.getByRole('link', { name: 'Privacy', exact: true })).toBeVisible()
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+      route,
+    ).toBe(0)
+  }
+})
+
+test('the only ribbon is desktop walkthrough scenery and releases with the phone', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const result = await page.evaluate(() => {
+    const hero = document.querySelector('.pb-hero--editorial')!
+    const partners = document.querySelector('.pb-partners')!
+    const walk = document.querySelector('.pb-walk')!
+    const polaroids = document.querySelector('.pb-polaroids')!
+    return {
+      heroRibbon: getComputedStyle(hero, '::before').content,
+      partnerBorder: getComputedStyle(partners).borderTopWidth,
+      walkRibbon: getComputedStyle(walk, '::before').content,
+      photoRibbon: getComputedStyle(polaroids, '::before').content,
+    }
+  })
+  expect(result.heroRibbon).toBe('none')
+  expect(result.partnerBorder).toBe('0px')
+  expect(result.walkRibbon).toBe('none')
+  expect(result.photoRibbon).toBe('none')
+  const ribbon = page.locator('.pb-walk-ribbon')
+  if (page.viewportSize()!.width <= 900) {
+    await expect(ribbon).toBeHidden()
+    return
+  }
+  await expect(ribbon).toBeVisible()
+  const edges = await ribbon.evaluate((element) => {
+    const rect = element.getBoundingClientRect()
+    return {
+      left: rect.left,
+      right: rect.right,
+      viewport: document.documentElement.clientWidth,
+    }
+  })
+  expect(edges.left).toBeLessThanOrEqual(1)
+  expect(edges.right).toBeGreaterThanOrEqual(edges.viewport - 1)
+  const positions = await page.evaluate(async () => {
+    await document.fonts.ready
+    const grid = document.querySelector('.pb-walk-grid')!
+    const ribbon = document.querySelector('.pb-walk-ribbon')!
+    const phone = document.querySelector('.pb-walk-sticky')!
+    const steps = [...document.querySelectorAll('.pb-step')]
+    const gridBox = grid.getBoundingClientRect()
+    const top = parseFloat(getComputedStyle(ribbon).top)
+    const start = gridBox.top + scrollY - top
+    const end = start + gridBox.height - ribbon.getBoundingClientRect().height
+    const measure = async (y: number) => {
+      window.scrollTo({ top: y, behavior: 'instant' })
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      )
+      return {
+        ribbonTop: ribbon.getBoundingClientRect().top,
+        phoneTop: phone.getBoundingClientRect().top,
+        screen: phone.querySelector('.pb-screen-active')?.getAttribute('data-screen'),
+      }
+    }
+    const middle = []
+    for (const step of steps) {
+      const rect = step.getBoundingClientRect()
+      const center = rect.top + scrollY + rect.height / 2 - innerHeight / 2
+      middle.push(await measure(Math.max(start + 2, Math.min(end - 2, center))))
+    }
+    return { middle, released: await measure(end + 120) }
+  })
+  for (const item of positions.middle) {
+    expect(Math.abs(item.ribbonTop - item.phoneTop)).toBeLessThan(2)
+    expect(Math.abs(item.ribbonTop - positions.middle[0].ribbonTop)).toBeLessThan(2)
+  }
+  expect(positions.middle.map((item) => item.screen)).toEqual([
+    'home',
+    'redeem-filled',
+    'confirmation',
+  ])
+  expect(positions.released.ribbonTop).toBeLessThan(positions.middle[0].ribbonTop - 90)
+  expect(
+    Math.abs(positions.released.ribbonTop - positions.released.phoneTop),
+  ).toBeLessThan(2)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(ribbon).toBeHidden()
+})
+
+test('mobile legal and support documents have readable single-column spacing', async ({
+  page,
+}) => {
+  test.skip(page.viewportSize()!.width > 900, 'Mobile document layout')
+  for (const route of ['/privacy', '/terms', '/support', '/delete-account']) {
+    await page.goto(route)
+    const result = await page.evaluate(() => {
+      const main = document.querySelector('.privacy-main')!
+      const box = main.getBoundingClientRect()
+      const sections = [...main.querySelectorAll('.privacy-content section')]
+      return {
+        margin: box.left,
+        overflow:
+          document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        sections: sections.map((section) => ({
+          direction: getComputedStyle(section).flexDirection,
+          padding: parseFloat(getComputedStyle(section).paddingTop),
+        })),
+        paragraphs: [...main.querySelectorAll('.privacy-content p')].map((p) => ({
+          font: parseFloat(getComputedStyle(p).fontSize),
+          line: parseFloat(getComputedStyle(p).lineHeight),
+        })),
+      }
+    })
+    expect(result.overflow, route).toBe(0)
+    expect(result.margin, route).toBeGreaterThanOrEqual(19)
+    for (const section of result.sections) {
+      expect(section.direction, route).toBe('column')
+      expect(section.padding, route).toBeGreaterThanOrEqual(24)
+    }
+    for (const paragraph of result.paragraphs) {
+      expect(paragraph.font, route).toBeGreaterThanOrEqual(16)
+      expect(paragraph.line / paragraph.font, route).toBeGreaterThanOrEqual(1.6)
+    }
+  }
+})
+
+test('capture every public route for visual regression review', async ({
+  page,
+}, testInfo) => {
+  test.skip(!process.env.CAPTURE_VISUALS, 'Opt in to full-page screenshot artifacts')
+  test.setTimeout(180_000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const route of [...routes, '/download']) {
+    await page.goto(route)
+    await page.evaluate(() => document.fonts.ready)
+    await page.locator('img[loading="lazy"]').evaluateAll((images) => {
+      images.forEach((img) => img.setAttribute('loading', 'eager'))
+    })
+    await page.evaluate(() =>
+      Promise.all([...document.images].map((img) => img.decode().catch(() => {}))),
+    )
+    await page.screenshot({
+      path: testInfo.outputPath(
+        (route === '/' ? 'home' : route.slice(1).replaceAll('/', '-')) + '.png',
+      ),
+      fullPage: true,
+      animations: 'disabled',
+    })
+  }
 })

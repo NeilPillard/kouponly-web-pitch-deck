@@ -123,7 +123,7 @@ export const onRequest = ({ request, env, waitUntil }: DownloadContext) => {
   <main>
     <img class="download-wordmark" src="/kouponly-wordmark.webp" alt="Kouponly">
     <h1>Download Kouponly</h1>
-    <p>Get the free student app and explore available discounts.</p>
+    <p>Discover student offers with Kouponly.</p>
     <nav aria-label="App stores">
       ${apple ? `<a class="store" href="/download?store=ios" aria-label="Download on the App Store"><img src="/lifestyle/preview/app-store.svg" alt="Download on the App Store" width="120" height="40"></a>` : ''}
       ${google ? `<a class="store" href="/download?store=android" aria-label="Get it on Google Play"><img src="/lifestyle/preview/google-play.png" alt="Get it on Google Play" width="564" height="168"></a>` : ''}
