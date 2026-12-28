@@ -1819,3 +1819,10 @@
     padding-inline: 15px;
   }
 }
+
+/* Legal and support page labels must remain readable on white, even when
+   inherited investor-deck typography reduces opacity. */
+.kp .privacy-main > .kicker {
+  color: #555;
+  opacity: 1;
+}
